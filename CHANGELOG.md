@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.31.1] - 2026-12-01
+
+### Model dates re-read at the source, and a weekly check for them
+
+Upgrading: nothing migrates. SocialForge's own image and video choices don't change: Veo 3.1 stays the Vertex video default, and no SocialForge skill calls an OpenAI image model. `resolve_model.py` moves a retired id forward to its replacement, as before.
+
+**The model registry, synced from Digital Marketing Pro 3.43.0** (vendor pages read 2026-12-01)
+
+- `gpt-image-1.5` and `gpt-image-1-mini` shut down on 2026-12-01; OpenAI now names `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` as the replacement, and both are new entries. `gpt-image-2` is deprecated and shuts down on 2027-02-10.
+- Veo 3.1 and Veo 3.1 Fast on Vertex AI now retire "May 4, 2027 or later" (they said "November 17, 2026 or later"), and Google names `gemini-omni-1.2-flash` as the replacement. Veo 3.1 stays the Vertex video default. `references/models/veo-3.1.md` says so.
+- Claude Sonnet 4.5 retired on 2026-11-30; Claude Opus 4.5 is deprecated and retires on 2027-01-22.
+
+**A weekly dated check**
+
+- New `.github/workflows/dated-checks.yml` runs `tests/test_model_registry_dates.py` and `tests/test_registry_record_agreement.py` every Monday. Until now only a release ran them, so a model passing its shutdown date in a quiet month went unnoticed. On failure it opens (or comments on) one issue labelled `dated-check`.
+
 ## [1.31.0] - 2026-11-07
 
 ### Keys from the environment are never written, a typed key goes to the OS keychain, and the skills that deliver or message people are started by the user

@@ -8,7 +8,7 @@ expensive per second of the wired options: quote before running, always.
 | Model ID | `veo-3.1-generate-001` (resolved from the alias `latest-video-google`; see `DEFAULT_VEO_MODEL`) |
 | Provider | Vertex AI (Google's current docs call the product "Gemini Enterprise Agent Platform") |
 | Not available on | The Gemini API (an AI Studio key). Its Veo 3.1 previews shut down on **2026-10-22**, and `veo-3.1-generate-001` is not in its model list. The Gemini API's video model is Gemini Omni (`gemini-omni-1.1-flash`), which uses a different call (`client.interactions.create`) and is **not wired** in SocialForge |
-| Lifecycle | GA since 2025-11-17. Google lists retirement as **2026-11-17 or later**, so check the model-versions page before relying on it after that date |
+| Lifecycle | GA since 2025-11-17. Google lists retirement as **2027-05-04 or later** (Vertex AI model versions page, read 2026-12-01; it said 2026-11-17 or later until November) and names `gemini-omni-1.2-flash` as the replacement. Check that page before relying on Veo 3.1 after May 2027 |
 | Method | **Async**: returns a long-running operation you poll |
 | Type | video |
 | Auth | A stored service-account profile (`/socialforge:setup`) or `GOOGLE_CLOUD_PROJECT` with application default credentials, **not** a header |

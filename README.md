@@ -6,16 +6,16 @@ Run `/socialforge:new-month` → `/socialforge:generate-all` → `/socialforge:r
 
 Open-source agency-grade social media production engine — **21 skills · 18 commands · 5 agents · 31 scripts · an opt-in catalog of 12 HTTP connectors (zero auto-connected) · 0 global hooks**. AI image (Vertex AI) and AI video (WaveSpeed), with models resolved live rather than hardcoded, and human-in-the-loop review galleries. Built for agencies and in-house teams running monthly content calendars. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
-[![Version](https://img.shields.io/badge/version-1.31.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.31.1-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/socialforge?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/socialforge/stargazers)
 [![Tests](https://img.shields.io/badge/tests-838%2F838%20passing-brightgreen.svg)](tests/)
-[![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1310)
+[![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1311)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](references/c2pa-production-cert.md)
 
 [![Built by Indranil "Neel" Banerjee — Neelverse Marketing Suite — Sponsor this project](docs/assets/author-banner.svg)](https://github.com/sponsors/indranilbanerjee)
 
-> 🆕 **Just shipped — v1.31.0 (November 7, 2026): keys in environment variables are never written to disk, a key you type goes to the OS keychain, and the skills that deliver or message a client are started by you, not by the model.** [Current release](#current-release-v1310) · [Changelog](CHANGELOG.md)
+> 🆕 **Just shipped — v1.31.1 (December 1, 2026): the model registry re-read at the vendors' pages, and a weekly check that opens an issue when a model's date passes.** [Current release](#current-release-v1311) · [Changelog](CHANGELOG.md)
 
 ```bash
 # Install in Claude Code 2.1.292 or newer (one command, run in your terminal):
@@ -92,7 +92,7 @@ The amber steps are yours: nothing is spent before the quote is approved, and no
    /plugin install socialforge@neels-plugins
    ```
 
-   In Cowork, use the Plugins panel instead (Add marketplace, paste `indranilbanerjee/neels-plugins`, Install SocialForge); `/plugin` commands work only in Claude Code. Other hosts are under [Supported surfaces](#supported-surfaces-v1310).
+   In Cowork, use the Plugins panel instead (Add marketplace, paste `indranilbanerjee/neels-plugins`, Install SocialForge); `/plugin` commands work only in Claude Code. Other hosts are under [Supported surfaces](#supported-surfaces-v1311).
 2. **Connect image and video generation (one time).** Run `/socialforge:setup`. Your admin gives you a Google Cloud service-account JSON key file (Vertex AI, images) and a WaveSpeed API key (video). Setup lists any missing Python packages with the exact pinned install command and installs only after you say `yes`; you point it at the key file and set `WAVESPEED_API_KEY` in your environment, and never paste a key into the chat. It records the key file's path and, for a key in an environment variable, only the variable's name in `${CLAUDE_PLUGIN_DATA}`; the key itself is read from the environment each run and never written (see [SECURITY.md](SECURITY.md) for the keychain option and Windows file permissions). Without this step image and video generation will not work; everything else (calendar parsing, copy adaptation, review galleries) runs normally. Check it with `/socialforge:status`. No accounts yet? See [Admin Setup](#admin-setup-one-time).
 3. `/socialforge:brand-setup [brand-name]` configures the brand (5-10 min).
 4. `/socialforge:index-assets [brand-name]` indexes the brand photo library.
@@ -129,7 +129,7 @@ Product photos, headshots, screenshots — these are the brand’s real visual i
 | STYLE_REFERENCED | No specific asset needed | AI generates using brand’s style reference photos as visual DNA |
 | PURE_CREATIVE | Generic/abstract content | AI generates from text prompt + brand colors/mood |
 
-## Supported surfaces (v1.31.0)
+## Supported surfaces (v1.31.1)
 
 | Platform | Install command | Manifest path | Status |
 |---|---|---|---|
@@ -154,7 +154,7 @@ Product photos, headshots, screenshots — these are the brand’s real visual i
 - **5 agents** — Image compositor, carousel builder, copy adapter, quality reviewer, compliance checker
 - **31 scripts** — Deterministic execution (compositing, rendering, resizing, video post-processing, compliance checking, C2PA signing)
 - **An opt-in catalog of 12 HTTP connectors** (zero auto-connected; enable from `.mcp.json.connectors-reference`) — Notion, Canva, Slack, Gmail, Google Calendar, Figma, fal.ai, Replicate, Asana, Cloudinary, Postiz (scheduler hand-off after finalize, only on your approval of the exact posts and times), and WhatsApp Business Tools (Meta beta, for development and testing)
-- **0 global hooks** — As of v1.5.0. Prior hook config preserved at `hooks/hooks-reference.example.json`. Credential status now via `/socialforge:status` on demand. See the [release notes](#current-release-v1310) for the rationale.
+- **0 global hooks** — As of v1.5.0. Prior hook config preserved at `hooks/hooks-reference.example.json`. Credential status now via `/socialforge:status` on demand. See the [release notes](#current-release-v1311) for the rationale.
 - **Model curator (v1.8.2+)** — `scripts/model_registry.json` + `resolve_model.py` + `refresh_models.py`. Single source of truth for image / vision / video model ids; deprecated ids passed via `--model` / `--video-model` auto-fall-forward to their replacement; `refresh_models.py` polls live provider catalogs and reports drift. Asset indexing is the exception: it takes its vision model from `scripts/model_router.py`, which reads the models your own Google key can use and keeps a deprecated model it was asked for with a warning instead of swapping it. See [`docs/MODEL-CURATOR.md`](docs/MODEL-CURATOR.md).
 
 ## Updating to Latest Version
@@ -271,7 +271,9 @@ SocialForge sends nothing to its author and has no telemetry, no hooks and no au
 
 Brand configs and asset indexes persist across sessions via `${CLAUDE_PLUGIN_DATA}`. Asset images stay in Google Drive, Cloudinary, or local folders. See the [User Guide](docs/USER-GUIDE.md#13-where-your-data-lives) for details.
 
-## Current Release (v1.31.0)
+## Current Release (v1.31.1)
+
+**v1.31.1:** The shared model registry is synced from Digital Marketing Pro 3.43.0, whose vendor pages were read on 2026-12-01. Veo 3.1 on Vertex AI now retires May 4, 2027 or later (it said November 17, 2026), Google names `gemini-omni-1.2-flash` as its replacement, and Veo 3.1 stays the Vertex video default. Two OpenAI image models shut down on 1 December and point to the new GPT Image 2.6 pair; Claude Sonnet 4.5's retirement is recorded. A new weekly job runs the registry's date checks every Monday and opens an issue when one fails, so a passed date no longer waits for the next release. [Changelog](CHANGELOG.md)
 
 **v1.31.0:** A security release. `/socialforge:setup` no longer copies a key from the environment into `credentials.json`: it records the variable name (`WAVESPEED_API_KEY`, `HF_API_KEY`, `HF_API_SECRET`) and the scripts read the value when they run. The Vertex AI service-account file is used where you keep it instead of being copied. A key typed at `--prompt` or piped with `--api-key-stdin` goes to the OS keychain when the optional `keyring` package is installed (`install_deps.py --groups keyring`), and otherwise to the file with a warning. On Windows, where chmod does nothing for this, the file is limited to your account with `icacls`. `--api-key` and `--api-secret` on the command line are refused. `finalize-month`, `manage-reviews`, `client-review` and `check-approvals`, which deliver the month or message clients and reviewers, can no longer be started by the model on its own, and the sends carry a typed-`yes` gate. The reference docs no longer describe a way to finalize posts without their approvals. [Changelog](CHANGELOG.md)
 

@@ -474,7 +474,7 @@ SocialForge checks for API keys at specific execution points, not at startup:
 
 | Moment | Key Needed | What Happens If Missing |
 |--------|-----------|------------------------|
-| `/socialforge:index-assets` | `GEMINI_API_KEY` | Metadata-only index (dimensions, filename, folder). No AI analysis. Warning shown. |
+| `/socialforge:index-assets` | `GEMINI_API_KEY` or Vertex AI, or none with `--vision session` | Without a key, Claude offers the session mode: it reads each photo itself and the index gets the same descriptions and tags (1.32.0). If declined, the index keeps file data only. |
 | `/socialforge:generate-all` or `/socialforge:generate-post` | A Gemini credential (the Vertex service account from setup, or `GEMINI_API_KEY`), `WAVESPEED_API_KEY`, or HiggsField keys | The run reports FAILED with every attempt and what to do next; the post is flagged for manual image creation. |
 | `/socialforge:generate-video --generate-video` | Google credentials (Veo), `WAVESPEED_API_KEY`, or HiggsField keys | Script + storyboard only. No actual video clip. |
 | Brand setup | None | No API needed for configuration |
@@ -1090,6 +1090,7 @@ The primary cost driver is the number of image generations, then video clips, wh
 | Brand setup | Yes | Yes |
 | Calendar parsing | Yes | Yes |
 | Asset indexing (Gemini Vision) | Yes (API call) | Yes (API call) |
+| Asset indexing, no key (`--vision session`) | Yes (Claude reads the photos) | Yes (Claude reads the photos) |
 | Asset source: Google Drive | Yes (platform integration) | Partial (download first) |
 | Asset source: Local folder | Partial (session-only unless via plugin data) | Yes (persistent) |
 | Asset source: Cloudinary | Yes (HTTP MCP) | Yes (HTTP MCP) |

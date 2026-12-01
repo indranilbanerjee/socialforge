@@ -10,7 +10,7 @@ user-invocable: true
 
 > **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
 
-Scan a brand's photo library and create an AI-powered asset index. Each image is analyzed by a vision model, chosen from your Google key's own model list (see "Which model" below), to understand what's in it, what mood it conveys, what posts it's suitable for, and how it can be cropped for different platforms.
+Scan a brand's photo library and create an AI-powered asset index. Each image is analyzed by a vision model to understand what's in it, what mood it conveys, what posts it's suitable for, and how it can be cropped for different platforms. With a Google key or Vertex AI, a Gemini model chosen from the key's own model list does it (see "Which model" below). With neither, Claude reads the photos itself in this session (see "No Google key").
 
 ## Context efficiency
 
@@ -41,6 +41,17 @@ The script decides the model once per run and never swaps one silently. In order
 4. **The registry alias `latest-vision-google`**, tagged `offline` — when the list cannot be read, `MODEL_ROUTER_OFFLINE=1` is set, or Vertex AI serves the run (its catalogue is not the Gemini API's list).
 
 A pin or `--model` is a name asked for: a deprecated model is kept with a warning that names its retirement date and replacement; a retired one stops the run (exit 2, nothing sent) and names the replacement. That holds offline too: with no list to read, the name is checked against the shipped registry and the hint book's record of Google's deprecations page, and the stricter wins. On a Vertex AI run neither applies (Vertex retires models on its own schedule), so the name is sent as asked and the run says it was not checked. A rejected key stops the run the same way. `index_assets.py --brand <brand> --show-model` prints the decision and stops. `asset-index.json` then records `vision_model` (what was asked, what was sent, the basis `live`, `cache`, `requested` or `offline`, the source and the time) and, on each analysed asset, `analysis_model` and `analyzed_at`, so a refresh that mixes models says so.
+
+## No Google key
+
+Use this when no `GEMINI_API_KEY` or Vertex AI is set up, or when the user would rather not use Google. Nothing extra is needed: Claude reads the images, and the run counts as the session's own usage.
+
+1. Write the file data and the worklist: `python "${CLAUDE_PLUGIN_ROOT}/scripts/index_assets.py" --brand <brand> --source <path> --vision session` (add `--refresh` to list only new or changed images). It prints the worklist path and sends nothing anywhere.
+2. Open each image the worklist names with the Read tool and look at it. For each, write one object with its `id` and the worklist's `fields`; `description` and `tags` are required. The worklist's `field_guide` says what each field means. Describe only what is visible. If an image will not open, leave it out: it stays file data only.
+3. For more than 20 images, work in batches of 20, each handled by a helper agent that returns only the JSON for its batch. This keeps the images out of the main conversation.
+4. Save the objects as one JSON list and merge them: `python "${CLAUDE_PLUGIN_ROOT}/scripts/index_assets.py" --brand <brand> --import-analysis <results.json> --analyst "<the model this session runs on>"`. Each asset then records `analysis_model` and `analysis_via: session`. Entries with an unknown id or a wrong field type are refused by name, and the others still merge.
+
+A run in the default mode with no key still writes a file-data index and exits 3. Its summary's `no_key_option` points here: offer this mode instead of stopping.
 
 ## Pre-Flight Check
 
@@ -96,7 +107,7 @@ Would you like to:
 
 - Per-image AI analysis: 15-second timeout. If an image times out, mark as `analysis_pending` and continue.
 - Large libraries (100+ images): Process in batches of 20. Show progress after each batch.
-- If AI Vision is unavailable: Create basic index from file metadata only (dimensions, filename, folder) — flag as `ai_analysis_missing`.
+- If no Gemini model is available: offer "No Google key" above. If the user declines, the index keeps file data only (dimensions, filename, folder), and asset matching has little to work with.
 
 ## Refresh Mode
 
@@ -108,7 +119,9 @@ Where the index is written (including the fallback location when no plugin data 
 
 ## Cost Awareness
 
-Each image analysis is a billed call, and its rate depends on the vision model the run will use. This skill therefore states no price — it quotes one that was looked up, for the model the run will actually use (which the router may have moved past the registry alias):
+In the "No Google key" mode there is no separate bill: the images count toward the session's own usage. Each image adds to the conversation's length, which is why large libraries go to helper agents in batches. The rest of this section is for Gemini runs.
+
+Each Gemini image analysis is a billed call, and its rate depends on the vision model the run will use. This skill therefore states no price — it quotes one that was looked up, for the model the run will actually use (which the router may have moved past the registry alias):
 
 1. Ask the script which model the run will use: `python "${CLAUDE_PLUGIN_ROOT}/scripts/index_assets.py" --brand <brand> --show-model` (it reads no image, sends nothing and writes no index; the `model` field of its answer is the id to quote, and its `warnings` are shown to the user)
 2. Quote the run: `python "${CLAUDE_PLUGIN_ROOT}/scripts/price_book.py" --action quote --model "<resolved model id>" --provider vertex --units <number of images to analyze>` (on `--refresh`, count only the new or modified images)

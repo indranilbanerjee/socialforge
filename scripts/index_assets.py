@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
 index_assets.py — Index brand visual assets using AI vision analysis.
+
+No Google key (1.32.0): `--vision session` writes the file data and a worklist and sends nothing; Claude reads each
+listed image in the session, and `--import-analysis <file> --analyst <model>` merges what it wrote.
 Scans image libraries, analyzes each with Gemini Vision, builds asset-index.json.
 
 Model selection (decided once per run, recorded in asset-index.json as `vision_model`):
@@ -196,6 +199,152 @@ def unavailable(reason, now=None):
             "replacement": None, "reason": reason, "router": model_router.ROUTER, "warnings": []}
 
 
+# --- No Google key: Claude reads the photos in the session (1.32.0) -------------------------------------------------
+# `--vision session` writes the metadata entries and a worklist; Claude opens each listed image itself and writes the
+# same fields the Gemini prompt asks for; `--import-analysis` checks them and merges them into the index. No key, no
+# extra vendor: the analysis is billed as the session's own usage.
+SESSION_JOB = "index-assets.vision.session"
+WORKLIST_NAME = "session-vision-worklist.json"
+NO_KEY_HINT = ("No Google key or Vertex AI here. Run again with --vision session: Claude then reads each photo in this "
+               "session and the index gets the same descriptions and tags, with no extra key.")
+# field: (type, longest list kept). The names are the ones VISION_PROMPT asks for.
+SESSION_FIELDS = {
+    "description": (str, None), "subjects": (list, 10), "tags": (list, 30), "dominant_colors_hex": (list, 8),
+    "mood": (str, None), "lighting": (str, None), "setting": (str, None), "suitable_for": (list, 8),
+    "background_type": (str, None), "background_removable": (bool, None), "quality_assessment": (str, None),
+    "style_reference_worthy": (bool, None),
+}
+REQUIRED_SESSION_FIELDS = ("description", "tags")
+
+
+def apply_analysis(entry, result, model, now=None):
+    """Write one analysis (Gemini's or the session's) into an index entry. Each analysed asset names the model that
+    analysed it: a refresh can mix models in one index."""
+    entry["analysis_model"] = model
+    entry["analyzed_at"] = (now or datetime.now(timezone.utc)).isoformat()
+    entry["ai_description"] = result.get("description", "")
+    entry["tags"] = result.get("tags", [])
+    entry["detected_colors"] = result.get("dominant_colors_hex", [])
+    entry["dominant_mood"] = result.get("mood", "")
+    entry["lighting"] = result.get("lighting", "")
+    entry["setting"] = result.get("setting", "")
+    entry["subjects"] = result.get("subjects", [])
+    entry["suitable_for"] = result.get("suitable_for", [])
+    entry["background_removable"] = result.get("background_removable", False)
+    entry["is_style_reference"] = result.get("style_reference_worthy", False)
+    entry.pop("ai_analysis_missing", None)
+    return entry
+
+
+def session_record(analyst, now=None, basis="session"):
+    """The vision_model record for a session analysis: the same keys as the router's record."""
+    return {"job": SESSION_JOB, "model": analyst, "model_requested": None, "selected_by": "session", "basis": basis,
+            "source": "the Claude session read each image itself", "discovered_at": None,
+            "decided_at": _iso(now or datetime.now(timezone.utc)), "replacement": None,
+            "reason": None if analyst else "waiting for the session's analysis (--import-analysis)",
+            "router": None, "warnings": []}
+
+
+def check_session_result(item):
+    """(clean_result, None) or (None, why). Keeps only the known fields, with their types, and trims long lists."""
+    if not isinstance(item, dict):
+        return None, "not an object"
+    clean = {}
+    for field, (kind, longest) in SESSION_FIELDS.items():
+        if field not in item:
+            continue
+        value = item[field]
+        if kind is list:
+            if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+                return None, f"{field} must be a list of text"
+            value = [v.strip() for v in value if v.strip()][:longest]
+        elif not isinstance(value, kind):
+            return None, f"{field} must be {'true or false' if kind is bool else 'text'}"
+        elif kind is str:
+            value = value.strip()
+        clean[field] = value
+    missing = [f for f in REQUIRED_SESSION_FIELDS if not clean.get(f)]
+    if missing:
+        return None, "missing " + " and ".join(missing)
+    return clean, None
+
+
+def import_session_analysis(brand, results_path, analyst, now=None):
+    """Merge the session's analysis into asset-index.json. Exit 2: bad input; 1: nothing merged; 0: merged."""
+    def stop(code, message):
+        print(json.dumps({"error": message, "action_required": True}, ensure_ascii=False))
+        sys.exit(code)
+
+    analyst = (analyst or "").strip()
+    if not analyst:
+        stop(2, "--analyst is required with --import-analysis: the name of the model that read the images "
+                "(the one this session runs on), so the index says who analysed each photo")
+    brand_dir = WORKSPACE / "brands" / brand
+    index_path = brand_dir / "asset-index.json"
+    if not index_path.exists():
+        stop(2, f"no asset index for {brand} yet: run index_assets.py with --vision session first")
+    try:
+        results = json.loads(Path(results_path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        stop(2, f"the results file could not be read as JSON: {type(exc).__name__}")
+    if isinstance(results, dict):
+        results = results.get("results", results.get("images"))
+    if not isinstance(results, list):
+        stop(2, "the results file must hold a list of objects, one per image, each with an id")
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    by_id = {a.get("id"): a for a in index.get("assets", [])}
+    moment = now or datetime.now(timezone.utc)
+    merged, refused = [], []
+    for item in results:
+        asset_id = item.get("id") if isinstance(item, dict) else None
+        if asset_id not in by_id:
+            refused.append({"id": asset_id, "reason": "no asset with this id in the index"})
+            continue
+        clean, why = check_session_result(item)
+        if why:
+            refused.append({"id": asset_id, "reason": why})
+            continue
+        apply_analysis(by_id[asset_id], clean, analyst, moment)
+        by_id[asset_id]["analysis_via"] = "session"
+        merged.append(asset_id)
+    if merged:
+        index["vision_model"] = session_record(analyst, moment)
+        index["indexed_at"] = moment.isoformat()
+        index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8")
+        worklist = brand_dir / WORKLIST_NAME
+        if worklist.exists():
+            try:
+                work = json.loads(worklist.read_text(encoding="utf-8"))
+                work["images"] = [i for i in work.get("images", []) if i.get("id") not in set(merged)]
+                if work["images"]:
+                    worklist.write_text(json.dumps(work, indent=2, ensure_ascii=False), encoding="utf-8")
+                else:
+                    worklist.unlink()
+            except (OSError, ValueError):
+                pass
+    still = [a["id"] for a in index.get("assets", []) if not a.get("analysis_model")]
+    summary = {"brand": brand, "merged": len(merged), "refused": refused, "analysis_model": analyst,
+               "still_metadata_only": len(still), "output": str(index_path)}
+    if still:
+        summary["still_to_read"] = still[:50]
+    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    if not merged:
+        sys.exit(1)
+
+
+def write_worklist(brand_dir, brand, entries, now=None):
+    """The images Claude still has to read, with the fields to write for each."""
+    work = {"brand": brand, "created_at": _iso(now or datetime.now(timezone.utc)),
+            "fields": {f: ("true/false" if k is bool else "list of text" if k is list else "text")
+                       for f, (k, _) in SESSION_FIELDS.items()},
+            "required": list(REQUIRED_SESSION_FIELDS),
+            "field_guide": VISION_PROMPT.split("{", 1)[1].rsplit("}", 1)[0].strip(),
+            "images": [{"id": e["id"], "path": e["path"]} for e in entries]}
+    path = brand_dir / WORKLIST_NAME
+    path.write_text(json.dumps(work, indent=2, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
 def decide(brand, cli_model, backend, *, fetch=None, now=None):
     """Read the brand's pin and choose the model for a run served by `backend`."""
     config, warning = read_brand_config(brand)
@@ -373,8 +522,10 @@ def stored_source(brand):
     return None
 
 
-def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=None):
-    """Index all images for a brand. `fetch` and `now` are the router's seams for tests: the list call and the clock."""
+def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=None, vision_mode="auto"):
+    """Index all images for a brand. `fetch` and `now` are the router's seams for tests: the list call and the clock.
+    vision_mode "session": no Google client is opened; the new images go to a worklist for Claude to read."""
+    session = vision_mode == "session"
     brand_dir = WORKSPACE / "brands" / brand
     index_path = brand_dir / "asset-index.json"
 
@@ -411,7 +562,11 @@ def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=
     # model and makes no list call. A refusal (retired pin, rejected key, no usable model) ends the run before anything is sent
     # or written.
     client, client_failure, vision = None, None, prior_vision
-    if any(not (refresh and str(p) in existing) for p in images):
+    if session:
+        client_failure = "session-pending: Claude reads this image in the session (--import-analysis)"
+        if any(not (refresh and str(p) in existing) for p in images):
+            vision = session_record(None, now, basis="session-pending")
+    elif any(not (refresh and str(p) in existing) for p in images):
         client, backend, client_failure = open_client()
         if client is None:
             vision = unavailable(client_failure, now)
@@ -426,6 +581,7 @@ def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=
     analyzed = 0
     skipped = 0
     ai_failures = []
+    pending = []  # session mode: the new entries Claude still has to read
 
     # New ids are minted ABOVE the highest id a preserved entry already holds.
     # Positional ids (`asset_{i+1}`) collided on --refresh: one new file that
@@ -458,23 +614,13 @@ def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=
             ai_result, ai_fail_reason = None, client_failure
         else:
             ai_result, ai_fail_reason = analyze_image_gemini(img_path, model=vision["model"], client=client)
-        if ai_fail_reason:
+        if ai_fail_reason and not session:
             ai_failures.append({"id": asset_id, "file": img_path.name, "reason": ai_fail_reason})
         if ai_result:
-            # Each analysed asset names the model that analysed it: a refresh can mix models in one index.
-            entry["analysis_model"] = vision["model"]
-            entry["analyzed_at"] = datetime.now(timezone.utc).isoformat()
-            entry["ai_description"] = ai_result.get("description", "")
-            entry["tags"] = ai_result.get("tags", [])
-            entry["detected_colors"] = ai_result.get("dominant_colors_hex", [])
-            entry["dominant_mood"] = ai_result.get("mood", "")
-            entry["lighting"] = ai_result.get("lighting", "")
-            entry["setting"] = ai_result.get("setting", "")
-            entry["subjects"] = ai_result.get("subjects", [])
-            entry["suitable_for"] = ai_result.get("suitable_for", [])
-            entry["background_removable"] = ai_result.get("background_removable", False)
-            entry["is_style_reference"] = ai_result.get("style_reference_worthy", False)
+            apply_analysis(entry, ai_result, vision["model"])
             analyzed += 1
+        elif session:
+            pending.append(entry)
 
         assets.append(entry)
 
@@ -497,6 +643,20 @@ def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=
     index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False), encoding="utf-8")
 
     style_refs = [a["id"] for a in assets if a.get("is_style_reference")]
+
+    if session:
+        summary = {"brand": brand, "total_images": len(images), "skipped_existing": skipped,
+                   "status": "awaiting_session_analysis" if pending else "nothing_new_to_read",
+                   "to_read": len(pending), "output": str(index_path)}
+        if pending:
+            worklist = write_worklist(brand_dir, brand, pending, now)
+            summary["worklist"] = str(worklist)
+            summary["next_step"] = ("Open each image in the worklist, write its fields to a JSON list (one object per "
+                                    "image, with its id), then run: " + _common.script_command(
+                                        "index_assets.py", "--brand", brand, "--import-analysis", "<results.json>",
+                                        "--analyst", "<the model this session runs on>"))
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return
 
     # Aggregate failure reasons so the summary says WHY analysis fell back,
     # not just how many times.
@@ -526,6 +686,8 @@ def index_all(brand, source_path, refresh=False, model=None, *, fetch=None, now=
                                   f"{attempted} images were AI-analyzed; the index is metadata-only "
                                   "(empty tags degrade every downstream asset match)")
         summary["action_required"] = True
+        if client is None and str(client_failure or "").startswith(("no-credentials", "dependency-missing")):
+            summary["no_key_option"] = NO_KEY_HINT
     print(json.dumps(summary, indent=2))
     if total_ai_failure:
         sys.exit(3)  # index written, but the AI-analysis contract was not met
@@ -561,16 +723,30 @@ def main():
     parser.add_argument("--show-model", action="store_true",
                         help="Print which vision model this run would use and stop (no image is read or sent, no index "
                              "is written). Run it before quoting the cost.")
+    parser.add_argument("--vision", choices=["auto", "session"], default="auto",
+                        help="auto: a Gemini model through your Google key or Vertex AI. session: no key; the index is "
+                             "written with file data and a worklist, Claude reads each listed image in the session, and "
+                             "--import-analysis merges what it wrote.")
+    parser.add_argument("--import-analysis", metavar="RESULTS_JSON", default=None,
+                        help="Merge the session's analysis (a JSON list, one object per image with its id and the "
+                             "worklist's fields) into the brand's index. Needs --analyst.")
+    parser.add_argument("--analyst", default=None,
+                        help="With --import-analysis: the model that read the images (the one this session runs on). "
+                             "Recorded on each asset as analysis_model.")
     args = parser.parse_args()
 
     if args.show_model:
         sys.exit(show_model(args.brand, args.model))
 
+    if args.import_analysis:
+        import_session_analysis(args.brand, args.import_analysis, args.analyst)
+        return
+
     source = args.source or stored_source(args.brand)
     if not source:
         parser.error("--source is required (no previous index recorded a source path for this brand)")
 
-    index_all(args.brand, source, args.refresh, model=args.model)
+    index_all(args.brand, source, args.refresh, model=args.model, vision_mode=args.vision)
 
 
 if __name__ == "__main__":

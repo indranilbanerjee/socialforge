@@ -93,6 +93,16 @@ The amber steps are yours: nothing is spent before the quote is approved, and no
    ```
 
    In Cowork, use the Plugins panel instead (Add marketplace, paste `indranilbanerjee/neels-plugins`, Install SocialForge); `/plugin` commands work only in Claude Code. Other hosts are under [Supported surfaces](#supported-surfaces-v1313).
+
+   **Keep it on only in the folders that need it.** Claude Code loads an installed plugin in every session. To have SocialForge only where you do that work, switch it off for your user, then on for each folder that needs it:
+
+   ```
+   claude plugin disable socialforge@neels-plugins --scope user
+   cd "path/to/your/project"
+   claude plugin enable socialforge@neels-plugins --scope local
+   ```
+
+   Repeat the last two lines in each folder that needs it. The switch is saved in that folder's `.claude/settings.local.json`, which stays out of git. The Claude desktop app's Code tab reads the same settings.
 2. **Connect image and video generation (one time).** Run `/socialforge:setup`. Your admin gives you a Google Cloud service-account JSON key file (Vertex AI, images) and a WaveSpeed API key (video). Setup lists any missing Python packages with the exact pinned install command and installs only after you say `yes`; you point it at the key file and set `WAVESPEED_API_KEY` in your environment, and never paste a key into the chat. It records the key file's path and, for a key in an environment variable, only the variable's name in `${CLAUDE_PLUGIN_DATA}`; the key itself is read from the environment each run and never written (see [SECURITY.md](SECURITY.md) for the keychain option and Windows file permissions). Without this step image and video generation will not work; everything else (calendar parsing, copy adaptation, review galleries) runs normally. Check it with `/socialforge:status`. No accounts yet? See [Admin Setup](#admin-setup-one-time).
 3. `/socialforge:brand-setup [brand-name]` configures the brand (5-10 min).
 4. `/socialforge:index-assets [brand-name]` indexes the brand photo library.
@@ -266,7 +276,7 @@ The plugin works fully without connectors — all skills, agents, and creative p
 
 ## What it runs and what leaves your machine
 
-SocialForge sends nothing to its author and has no telemetry, no hooks and no auto-connecting server. Its scripts run on your machine inside your agent. A script opens a network connection only when you approve a paid step: image or video generation (Google Gemini or Vertex AI, WaveSpeed, HiggsField, with the keys you stored), asset indexing (Google Gemini image analysis, after one read of your key's model list at most every 7 days to choose the model), a model-list refresh (the Anthropic, OpenAI and Google model endpoints), and a C2PA signature timestamp (a hash, not your file). Nothing is installed unless you say yes to a pinned command. The full table of scripts, endpoints and credentials is in [PRIVACY.md](PRIVACY.md); security reports go through [SECURITY.md](SECURITY.md).
+SocialForge sends nothing to its author and has no telemetry, no hooks and no auto-connecting server. Its scripts run on your machine inside your agent. A script opens a network connection only when you approve a paid step: image or video generation (Google Gemini or Vertex AI, WaveSpeed, HiggsField, with the keys you stored), asset indexing (Google Gemini image analysis, after one read of your key's model list at most every 7 days to choose the model; with no Google key, Claude reads the photos in your session and nothing is sent), a model-list refresh (the Anthropic, OpenAI and Google model endpoints), and a C2PA signature timestamp (a hash, not your file). Nothing is installed unless you say yes to a pinned command. The full table of scripts, endpoints and credentials is in [PRIVACY.md](PRIVACY.md); security reports go through [SECURITY.md](SECURITY.md).
 
 ## Storage
 

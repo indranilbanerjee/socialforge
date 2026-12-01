@@ -6,16 +6,16 @@ Run `/socialforge:new-month` → `/socialforge:generate-all` → `/socialforge:r
 
 Open-source agency-grade social media production engine — **21 skills · 18 commands · 5 agents · 31 scripts · an opt-in catalog of 12 HTTP connectors (zero auto-connected) · 0 global hooks**. AI image (Vertex AI) and AI video (WaveSpeed), with models resolved live rather than hardcoded, and human-in-the-loop review galleries. Built for agencies and in-house teams running monthly content calendars. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
-[![Version](https://img.shields.io/badge/version-1.31.2-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.31.3-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/socialforge?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/socialforge/stargazers)
-[![Tests](https://img.shields.io/badge/tests-838%2F838%20passing-brightgreen.svg)](tests/)
-[![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1312)
+[![Tests](https://img.shields.io/badge/tests-839%2F839%20passing-brightgreen.svg)](tests/)
+[![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1313)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](references/c2pa-production-cert.md)
 
 [![Built by Indranil "Neel" Banerjee — Neelverse Marketing Suite — Sponsor this project](docs/assets/author-banner.svg)](https://github.com/sponsors/indranilbanerjee)
 
-> 🆕 **Just shipped — v1.31.2 (December 1, 2026): no hook file ships, and the model registry adds Claude Fable 5.2.** [Current release](#current-release-v1312) · [Changelog](CHANGELOG.md)
+> 🆕 **Just shipped — v1.31.3 (December 2, 2026): background removal without rembg keeps working after Pillow 14.** [Current release](#current-release-v1313) · [Changelog](CHANGELOG.md)
 
 ```bash
 # Install in Claude Code 2.1.292 or newer (one command, run in your terminal):
@@ -92,7 +92,7 @@ The amber steps are yours: nothing is spent before the quote is approved, and no
    /plugin install socialforge@neels-plugins
    ```
 
-   In Cowork, use the Plugins panel instead (Add marketplace, paste `indranilbanerjee/neels-plugins`, Install SocialForge); `/plugin` commands work only in Claude Code. Other hosts are under [Supported surfaces](#supported-surfaces-v1312).
+   In Cowork, use the Plugins panel instead (Add marketplace, paste `indranilbanerjee/neels-plugins`, Install SocialForge); `/plugin` commands work only in Claude Code. Other hosts are under [Supported surfaces](#supported-surfaces-v1313).
 2. **Connect image and video generation (one time).** Run `/socialforge:setup`. Your admin gives you a Google Cloud service-account JSON key file (Vertex AI, images) and a WaveSpeed API key (video). Setup lists any missing Python packages with the exact pinned install command and installs only after you say `yes`; you point it at the key file and set `WAVESPEED_API_KEY` in your environment, and never paste a key into the chat. It records the key file's path and, for a key in an environment variable, only the variable's name in `${CLAUDE_PLUGIN_DATA}`; the key itself is read from the environment each run and never written (see [SECURITY.md](SECURITY.md) for the keychain option and Windows file permissions). Without this step image and video generation will not work; everything else (calendar parsing, copy adaptation, review galleries) runs normally. Check it with `/socialforge:status`. No accounts yet? See [Admin Setup](#admin-setup-one-time).
 3. `/socialforge:brand-setup [brand-name]` configures the brand (5-10 min).
 4. `/socialforge:index-assets [brand-name]` indexes the brand photo library.
@@ -129,7 +129,7 @@ Product photos, headshots, screenshots — these are the brand’s real visual i
 | STYLE_REFERENCED | No specific asset needed | AI generates using brand’s style reference photos as visual DNA |
 | PURE_CREATIVE | Generic/abstract content | AI generates from text prompt + brand colors/mood |
 
-## Supported surfaces (v1.31.2)
+## Supported surfaces (v1.31.3)
 
 | Platform | Install command | Manifest path | Status |
 |---|---|---|---|
@@ -155,7 +155,7 @@ Product photos, headshots, screenshots — these are the brand’s real visual i
 - **1 workflow (Claude Code)**: `/socialforge:month-copy-preview` adapts every post's copy and runs compliance for a parsed month in parallel, into one review sheet, with no generation credits spent (`workflows/month-copy-preview.js`). Workflows run on every paid plan in the Claude Code CLI, Desktop app and IDE extensions, and Claude Code asks you before each run. **On the Pro plan, first turn on the Dynamic workflows row in `/config`.** On other hosts, run `adapt-copy` per post.
 - **31 scripts** — Deterministic execution (compositing, rendering, resizing, video post-processing, compliance checking, C2PA signing)
 - **An opt-in catalog of 12 HTTP connectors** (zero auto-connected; enable from `.mcp.json.connectors-reference`) — Notion, Canva, Slack, Gmail, Google Calendar, Figma, fal.ai, Replicate, Asana, Cloudinary, Postiz (scheduler hand-off after finalize, only on your approval of the exact posts and times), and WhatsApp Business Tools (Meta beta, for development and testing)
-- **0 global hooks** — As of v1.5.0. Prior hook config preserved at `hooks/hooks-reference.example.json`. Credential status now via `/socialforge:status` on demand. See the [release notes](#current-release-v1312) for the rationale.
+- **0 global hooks** — As of v1.5.0. Prior hook config preserved at `hooks/hooks-reference.example.json`. Credential status now via `/socialforge:status` on demand. See the [release notes](#current-release-v1313) for the rationale.
 - **Model curator (v1.8.2+)** — `scripts/model_registry.json` + `resolve_model.py` + `refresh_models.py`. Single source of truth for image / vision / video model ids; deprecated ids passed via `--model` / `--video-model` auto-fall-forward to their replacement; `refresh_models.py` polls live provider catalogs and reports drift. Asset indexing is the exception: it takes its vision model from `scripts/model_router.py`, which reads the models your own Google key can use and keeps a deprecated model it was asked for with a warning instead of swapping it. See [`docs/MODEL-CURATOR.md`](docs/MODEL-CURATOR.md).
 
 ## Updating to Latest Version
@@ -272,7 +272,9 @@ SocialForge sends nothing to its author and has no telemetry, no hooks and no au
 
 Brand configs and asset indexes persist across sessions via `${CLAUDE_PLUGIN_DATA}`. Asset images stay in Google Drive, Cloudinary, or local folders. See the [User Guide](docs/USER-GUIDE.md#13-where-your-data-lives) for details.
 
-## Current Release (v1.31.2)
+## Current Release (v1.31.3)
+
+**v1.31.3:** When rembg is not installed, `compose_image.py` removes a white background itself by reading every pixel with Pillow's `getdata()`, which Pillow removes in Pillow 14 (due 2027-10-15). It now uses `get_flattened_data()` where Pillow has it and `getdata()` on older Pillow, and a new test forces that fallback with deprecation warnings as errors.
 
 **v1.31.2:** No hook file ships. SocialForge has no hooks, but it shipped an empty `hooks/hooks.json`, which Claude Code and Codex load by default and which OpenAI's plugin directory may count as a plugin with hooks; the file is gone, and a test fails if it returns. The shared model registry adds Claude Fable 5.2 and Mythos 5.2 (Active since 2026-11-09) and marks Fable 5.1 supported, not current. `docs/MODEL-CURATOR.md` shows what the resolver answers today for a retired and a deprecated model, the README says the `month-copy-preview` workflow needs the Dynamic workflows row turned on in `/config` on the Pro plan, and the Hermes manifests no longer claim a test on later Hermes releases.
 

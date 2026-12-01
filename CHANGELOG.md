@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.31.3] - 2026-12-02
+
+### Background removal without rembg keeps working after Pillow 14
+
+Upgrading: nothing migrates.
+
+**Pillow's `getdata()`** (Pillow deprecates it and removes it in Pillow 14, due 2027-10-15)
+
+- When rembg is not installed, `scripts/compose_image.py` removes a white background itself by reading every pixel. It read them with `Image.getdata()`, so on Pillow 14 that fallback would have failed. It now uses `get_flattened_data()` where Pillow has it and `getdata()` on older Pillow, the same way `verify_brand_colors.py` already did.
+- `tests/test_compose_image_fallback.py` forces the fallback (rembg made unimportable) with deprecation warnings as errors, and checks that white turns transparent and colour stays. It fails on the old code.
+- One test, `test_preview_and_post_length.py`, read preview pixels the same deprecated way; it uses the same switch now.
+
 ## [1.31.2] - 2026-12-01
 
 ### No hook file ships, and the model registry adds Claude Fable 5.2

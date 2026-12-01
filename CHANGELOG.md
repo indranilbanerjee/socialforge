@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.31.2] - 2026-12-01
+
+### No hook file ships, and the model registry adds Claude Fable 5.2
+
+Upgrading: nothing migrates.
+
+**No hook file ships**
+
+- SocialForge ships no hooks, but it shipped an empty `hooks/hooks.json`. Claude Code and Codex both load that file by default, and OpenAI's plugin directory refuses plugins with lifecycle hooks (developers.openai.com/plugins/build/plugins, read 2026-12-01), so the empty file is gone. `hooks/README.md` (why) and `hooks-reference.example.json` (the old set) stay. A test fails if the file comes back.
+
+**The model registry, synced from Digital Marketing Pro 3.44.0** (Anthropic's models overview and model deprecations, read 2026-12-01)
+
+- Claude Fable 5.2 and Claude Mythos 5.2 are new entries: both Active since 2026-11-09, retirement not sooner than 2027-11-09. Mythos 5.2 is limited to organizations Anthropic has verified. Fable 5.1 left the latest-models table, so it is `supported`, not `current`. SocialForge calls none of them by name.
+
+**Docs**
+
+- `docs/MODEL-CURATOR.md` said `check("claude-sonnet-4-5-20250929")` returns "deprecated"; that model retired on 2026-11-30. The example now shows both answers the resolver gives today: deprecated for Opus 4.5 (retires 2027-01-22) and retired for Sonnet 4.5.
+- The README names the one Claude Code workflow, `/socialforge:month-copy-preview`, and says that on the Pro plan it must first be turned on in the Dynamic workflows row of `/config` (code.claude.com/docs/en/workflows, read 2026-12-01).
+- `plugin.yaml` and `__init__.py` said "Tested against: Hermes Desktop v0.15.2"; they now say written for v0.15.2 and not re-tested on later Hermes releases.
+
 ## [1.31.1] - 2026-12-01
 
 ### Model dates re-read at the source, and a weekly check for them

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.32.0] - 2026-12-02
+
+### Brand photos can be indexed with no Google key: Claude reads them itself
+
+Upgrading: nothing migrates. Existing indexes keep working; runs with a Google key behave as before.
+
+**Indexing with no Google key** (capability review, finding 9)
+
+- `scripts/index_assets.py --vision session` writes the file data for each new photo and a worklist (`session-vision-worklist.json` in the brand folder) that names each photo and the fields to write. It opens no Google client and sends nothing anywhere.
+- Claude opens each listed photo in the session and writes the fields a Gemini run writes: description, subjects, tags, colours, mood, lighting, setting, what posts it suits, whether the background can be removed, and whether it is a style reference. `--import-analysis <file> --analyst <model>` checks each object (unknown ids and wrong field types are refused by name; long lists are trimmed; unknown fields are dropped) and merges the rest into `asset-index.json`. Each asset records `analysis_model` and `analysis_via: session`, and the photos still to read stay on the worklist.
+- A default run with no key still writes a file-data index and exits 3; its summary now carries `no_key_option`, which points to this mode. `skills/index-assets/SKILL.md` has a "No Google key" section, with batches of 20 photos handed to helper agents for large libraries.
+- `tests/test_index_assets_session.py` (12 tests) covers the worklist, the merge, refusals, trimming, the exit codes, and that session mode never opens a Google client.
+
+**Keys and plugin settings**
+
+- Claude Code's plugin option store (`userConfig` with `sensitive`) was considered for SocialForge's keys and not adopted: Claude Code passes those values to hooks and connector servers, not to the commands a skill runs (plugins reference, read 2026-12-02). Keys stay in environment variables, then the OS keychain, then `credentials.json` with a warning. SECURITY.md says so.
+
+**Docs**
+
+- README: how to keep SocialForge on only in the folders that need it (`claude plugin disable ... --scope user`, then `claude plugin enable ... --scope local` in each folder).
+- PRIVACY.md, docs/OPERATIONS.md, the README's network paragraph and the directory submission bundle say that indexing with no Google key sends nothing.
+
 ## [1.31.3] - 2026-12-02
 
 ### Background removal without rembg keeps working after Pillow 14

@@ -3,7 +3,7 @@
 `scripts/model_registry.json` is the single source of truth for every AI model id that the plugin's scripts hand to a provider SDK. The resolver `scripts/resolve_model.py` reads the registry and answers three questions for the rest of the plugin:
 
 1. "What's the current best model for X?" → `resolve("latest-fast-anthropic")` returns the concrete id.
-2. "Is this model id still good?" → `check("claude-sonnet-4-5-20250929")` returns `("deprecated", <the replacement id>)`.
+2. "Is this model id still good?" → `check("claude-opus-4-5-20251101")` returns `("deprecated", "claude-opus-5-5")` (it retires 2027-01-22), and `check("claude-sonnet-4-5-20250929")` returns `("retired", "claude-sonnet-5-5")` (retired 2026-11-30).
 3. "What's available?" → `list_models(vendor="google", modality="image-gen")` returns the matching catalog.
 
 This means a single edit to `model_registry.json` propagates to every script the next time it runs — no grep-and-replace across the plugin when a model is deprecated.

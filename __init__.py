@@ -16,7 +16,7 @@ if Hermes API surface differs from the documented spec, the adapter logs and
 degrades gracefully rather than crashing.
 
 Spec source: https://hermes-agent.nousresearch.com/docs/guides/build-a-hermes-plugin
-Tested against: Hermes Desktop v0.15.2 (June 2026 public preview)
+Written for: Hermes Desktop v0.15.2 (June 2026 public preview); not re-tested on later Hermes releases
 """
 from __future__ import annotations
 

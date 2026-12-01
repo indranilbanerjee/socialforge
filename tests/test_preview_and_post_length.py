@@ -110,7 +110,9 @@ class TestPreviewShowsTheImage(unittest.TestCase):
             p, payload = _render(img, "one\n\ntwo", out)
             self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
             self.assertEqual(payload["status"], "success")
-            pixels = Image.open(out).convert("RGB").getdata()
+            rgb = Image.open(out).convert("RGB")
+            # getdata() is deprecated and leaves in Pillow 14; older Pillow has only getdata()
+            pixels = getattr(rgb, "get_flattened_data", rgb.getdata)()
             red = sum(1 for (r, g, b) in pixels if r > 200 and g < 60 and b < 90)
             self.assertGreater(red, 1000, "the preview must show the image, not a broken-image icon")
 

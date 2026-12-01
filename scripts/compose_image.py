@@ -36,7 +36,10 @@ def remove_background(input_path, output_path):
             from PIL import Image
             img = Image.open(input_path).convert("RGBA")
             # Simple white-background removal (threshold-based)
-            data = img.getdata()
+            # getdata() is deprecated and goes away in Pillow 14 (Oct 2027);
+            # get_flattened_data() replaces it and only exists on newer Pillow.
+            data = (img.get_flattened_data() if hasattr(img, "get_flattened_data")
+                    else img.getdata())
             new_data = []
             for item in data:
                 if item[0] > 240 and item[1] > 240 and item[2] > 240:

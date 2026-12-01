@@ -1163,7 +1163,7 @@ Cloudinary (optional DAM) ---------------------------------> CDN delivery + tran
 
 ## Hooks — none shipped (zero global hooks)
 
-**SocialForge ships no hooks.** `hooks/hooks.json` is empty by design. The four hooks below were removed in v1.5.0 because they fired on every Claude Code operation in every project, not just SocialForge work. Credential status is now reported on demand via `/socialforge:status`.
+**SocialForge ships no hooks.** No `hooks/hooks.json` ships (removed in 1.31.2). The four hooks below were removed in v1.5.0 because they fired on every Claude Code operation in every project, not just SocialForge work. Credential status is now reported on demand via `/socialforge:status`.
 
 The removed configuration is preserved at `hooks/hooks-reference.example.json` as an **opt-in example only** — nothing loads it. If you want any of these behaviours, copy the relevant block into your own project's hook settings; SocialForge will not do it for you.
 

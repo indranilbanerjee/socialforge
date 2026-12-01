@@ -31,7 +31,7 @@ From the repository root, on Claude Code 2.1.308:
 | Pinned package launchers; no package-manager config; no lockfile install | Blocks / held | No launcher anywhere, no `.npmrc`/`bunfig.toml`/`uv.toml`, `package.json` has no dependencies and no lockfile (tested) |
 | No real credential in any file | Blocks | None (tested with a pattern scan) |
 | `.mcp.json` valid; remote servers https | Blocks | No `.mcp.json` ships; the opt-in connector catalog is `.mcp.json.connectors-reference` |
-| `hooks/hooks.json` valid, not named in `plugin.json` | Blocks / Warning | `{"hooks": {}}`; not named |
+| `hooks/hooks.json` valid, not named in `plugin.json` | Blocks / Warning | none ships (removed in 1.31.2); not named |
 | Front matter parses and `description` is one text value | Blocks | Every skill, command and agent (tested) |
 | README says what the plugin runs, sends and fetches | Security scan | README section "What it runs and what leaves your machine" plus the endpoint table in `PRIVACY.md` |
 | Readable source, not compiled or minified | Held | All scripts, templates and workflows are plain source |
@@ -126,4 +126,4 @@ require re-scan, re-review, re-publish per release.
   success; a placeholder image only if the user asks for one).
 - Scripts require Python 3.10+ (3.11+ for the optional background-removal extra; 3.10 reached end of life on 2026-10-01, SocialForge moves to 3.11 once Claude's Cowork environment does, and setup warns on 3.10); rendering needs Playwright for carousels.
 
-> **ChatGPT directory ZIP (checked 2026-10-04):** OpenAI's submission rules state "No app references or lifecycle hooks permitted." Our `hooks/hooks.json` is empty, but leave the `hooks/` directory out of the uploaded ZIP to remove any ambiguity. Requires a verified identity and the org permission "Apps Management Write". Source: https://developers.openai.com/plugins/deploy/submission
+> **ChatGPT directory ZIP (checked 2026-10-04):** OpenAI's submission rules state "No app references or lifecycle hooks permitted." No `hooks/hooks.json` ships since 1.31.2; leaving the `hooks/` directory (rationale and reference example only) out of the uploaded ZIP still removes any ambiguity. Requires a verified identity and the org permission "Apps Management Write". Source: https://developers.openai.com/plugins/deploy/submission

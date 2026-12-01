@@ -319,17 +319,18 @@ class TestReadmeCanonicalOrder(unittest.TestCase):
             self.assertIn(rel, self.text, rel + " is not linked from the README")
 
 
-class TestHooksManifestSchemaClean(unittest.TestCase):
-    """Cowork's plugin validation rejects unknown top-level fields in
-    hooks.json (found via digital-marketing-pro issue #9 — all three suite
-    plugins shipped the same `_readme` field). The rationale lives in
-    hooks/README.md; hooks.json must contain the `hooks` key and nothing else."""
+class TestNoHookFileShips(unittest.TestCase):
+    """The plugin ships no hooks, so it ships no hooks/hooks.json (removed in
+    1.31.2). Claude Code and Codex both load that file by default, and OpenAI's
+    plugin directory refuses plugins with lifecycle hooks
+    (developers.openai.com/plugins/build/plugins, read 2026-12-01), so even an
+    empty file was one more thing for a host or a reviewer to count. The
+    rationale and the old configuration stay in hooks/."""
 
-    def test_hooks_json_has_only_the_hooks_key(self):
-        doc = json.loads((PLUGIN_ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(doc.keys()), {"hooks"},
-                         f"hooks.json carries extra top-level fields: "
-                         f"{sorted(set(doc.keys()) - {'hooks'})}")
+    def test_no_hooks_json(self):
+        self.assertFalse((PLUGIN_ROOT / "hooks" / "hooks.json").exists(),
+                         "hooks/hooks.json is loaded by default on Claude Code and Codex; "
+                         "this plugin ships no hooks, so it ships no hook file")
 
     def test_rationale_still_documented(self):
         self.assertTrue((PLUGIN_ROOT / "hooks" / "README.md").exists(),
@@ -401,7 +402,8 @@ class TestDirectoryListingReady(unittest.TestCase):
     extensions["com.openai"].interface from the root Agent Plugins plugin.json
     (developers.openai.com/plugins/build/plugins, read 2026-10-04). Every local
     path must exist, every URL must be https, and the OpenAI block must not
-    declare hooks (its submission rules forbid lifecycle hooks)."""
+    declare hooks (its submission rules forbid lifecycle hooks; with no
+    hooks/hooks.json either, Codex finds none by default)."""
 
     LISTING = ("icon", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl")
     IFACE = ("displayName", "shortDescription", "longDescription", "developerName",

@@ -50,7 +50,7 @@ SocialForge is an open-source agency-grade social media production engine — ca
 - `agents/<name>.md` — 5 specialist agent definitions.
 - `commands/<name>.md` — 18 Claude Code slash commands (`/socialforge:<name>`; the skills answer to the same prefix).
 - `scripts/*.py` — 31 Python helpers.
-- `hooks/hooks.json` — `{"hooks":{}}` (zero global hooks).
+- `hooks/`: no hook file ships (zero hooks; removed in 1.31.2): `README.md` says why, and `hooks-reference.example.json` keeps the old set for anyone who opts in.
 - `.mcp.json` — not shipped (gitignored): zero auto-connecting MCPs. The opt-in catalog is `.mcp.json.connectors-reference`.
 - `assets/` + `references/` + `templates/` — brand assets, channel-pack references, post templates.
 

@@ -138,11 +138,11 @@ Run each script from the command line to verify it executes without import error
 
 ## 6. Opt-in hook reference — not shipped active
 
-**There are no hook tests.** SocialForge ships **zero global hooks** — `hooks/hooks.json` is empty by design. The four hooks that existed before v1.5.0 (SessionStart credential banner, PreToolUse compliance check, SubagentStart brand-context injection, Stop image-approval verification) were removed because they fired on every Claude Code operation in every project.
+**There are no hook tests.** SocialForge ships **zero global hooks**, and no `hooks/hooks.json` ships (removed in 1.31.2). The four hooks that existed before v1.5.0 (SessionStart credential banner, PreToolUse compliance check, SubagentStart brand-context injection, Stop image-approval verification) were removed because they fired on every Claude Code operation in every project.
 
 The old configuration is archived at `hooks/hooks-reference.example.json` as an opt-in example only — nothing loads it. The only thing to verify here:
 
-- [ ] `hooks/hooks.json` contains no active hook entries | Empty by design
+- [ ] There is no `hooks/hooks.json` | Removed in 1.31.2
 - [ ] No SocialForge hook fires in an unrelated project | Zero global side effects
 
 ---

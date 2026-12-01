@@ -231,7 +231,7 @@ socialforge/
 │   └── compliance-checker.md
 │
 ├── hooks/
-│   └── hooks.json
+│   └── README.md   (no hooks.json ships since 1.31.2)
 │
 ├── references/
 │   ├── platform-specs.md
@@ -2100,7 +2100,7 @@ Compliance report per post with:
 
 # PART 8: HOOKS CONFIGURATION
 
-> **NOT SHIPPED — opt-in reference example only.** SocialForge ships **zero global hooks**; `hooks/hooks.json` is empty by design (all four hooks were removed in v1.5.0 because they fired on every Claude Code operation in every project). The block below is the archived design, mirrored at `hooks/hooks-reference.example.json`. Nothing loads it. Credential status is reported on demand via `/socialforge:status`.
+> **NOT SHIPPED — opt-in reference example only.** SocialForge ships **zero global hooks**, and since 1.31.2 no `hooks/hooks.json` at all (all four hooks were removed in v1.5.0 because they fired on every Claude Code operation in every project). The block below is the archived design, mirrored at `hooks/hooks-reference.example.json`. Nothing loads it. Credential status is reported on demand via `/socialforge:status`.
 
 ## 8.1 hooks.json (opt-in reference example — not shipped)
 

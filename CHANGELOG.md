@@ -24,6 +24,10 @@ Upgrading: nothing migrates. Existing indexes keep working; runs with a Google k
 
 - Claude Code's plugin option store (`userConfig` with `sensitive`) was considered for SocialForge's keys and not adopted: Claude Code passes those values to hooks and connector servers, not to the commands a skill runs (plugins reference, read 2026-12-02). Keys stay in environment variables, then the OS keychain, then `credentials.json` with a warning. SECURITY.md says so.
 
+**Model router**
+
+- `scripts/model_router.py` is copied again from Digital Marketing Pro, which added an OpenRouter adapter (one key, many models, chosen from OpenRouter's live list). SocialForge's own jobs are unchanged: the vision job still reads your Google key's list. `ROUTER_SHA256` in `tests/test_vision_model_routing.py` is updated.
+
 **Docs**
 
 - README: how to keep SocialForge on only in the folders that need it (`claude plugin disable ... --scope user`, then `claude plugin enable ... --scope local` in each folder).

@@ -134,11 +134,6 @@ The setup wizard first lists the Python packages that are missing and the exact 
 2. WaveSpeed API key (for video) — set `WAVESPEED_API_KEY` in your environment and say when it is set; never paste the key into the chat
 3. HiggsField credentials (optional) — set `HF_API_KEY` and `HF_API_SECRET` the same way
 
-Setup records where each credential lives in `credentials.json` in the plugin’s persistent data directory. For a key in an environment variable it records only the variable name and reads the key at run time, so the variable must stay set (in your shell profile or your host's environment settings). A key given with `--api-key-stdin` or `--prompt` goes to the OS keychain when the optional `keyring` package is installed, and otherwise to `credentials.json` in plain text, with a warning. On Windows `chmod` cannot protect that file, so setup limits it to your account with `icacls`.
+Setup records where each credential lives in `credentials.json` in the SocialForge workspace folder. For a key in an environment variable it records only the variable name and reads the key at run time, so the variable must stay set (in your shell profile or your host's environment settings). A key given with `--api-key-stdin` or `--prompt` goes to the OS keychain when the optional `keyring` package is installed, and otherwise to `credentials.json` in plain text, with a warning. On Windows `chmod` cannot protect that file, so setup limits it to your account with `icacls`.
 
-**Where credentials are stored per platform:**
-- Windows: `%APPDATA%\Claude\plugins\data\socialforge-neels-plugins\socialforge\`
-- macOS: `~/Library/Application Support/Claude/plugins/data/socialforge-neels-plugins/socialforge/`
-- Linux: `~/.config/Claude/plugins/data/socialforge-neels-plugins/socialforge/`
-
-Or if using the fallback workspace: `~/socialforge-workspace/`
+**Where `credentials.json` is stored:** `~/socialforge-workspace/` on Claude Code, on every operating system (`%USERPROFILE%\socialforge-workspace\` on Windows). Claude Code does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs, so the scripts use this folder. On a host that does pass it, the file is in `$CLAUDE_PLUGIN_DATA/socialforge/`. `/socialforge:status` shows the folder in use.

@@ -27,7 +27,7 @@ Create the final delivery manifest — a structured JSON file describing the com
 1. Load calendar-data.json and status-tracker.json for the brand + month
 2. Group posts by week and merge in each post's tracked status and creative mode
 3. Build the manifest structure
-4. Save to `${CLAUDE_PLUGIN_DATA}/socialforge/output/{brand}/{month}/FINAL/00-Calendar-Document/{brand}-{month}-calendar.json` (falls back to `~/socialforge-workspace/output/...` when `${CLAUDE_PLUGIN_DATA}` is unset)
+4. Save to `~/socialforge-workspace/output/{brand}/{month}/FINAL/00-Calendar-Document/{brand}-{month}-calendar.json`
 
 ## AI-assistance note (delivery manifest)
 

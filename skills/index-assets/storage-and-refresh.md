@@ -1,5 +1,7 @@
 # index-assets — storage location and refresh behaviour
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 Supplementary to `SKILL.md`. Read this when the user asks where the index lives, why
 `--refresh` did or did not ask for a source path, or the index is "missing" after a
 host change. Everything below is read from `scripts/index_assets.py`.
@@ -8,14 +10,18 @@ host change. Everything below is read from `scripts/index_assets.py`.
 
 `asset-index.json` is saved per brand:
 
-1. `${CLAUDE_PLUGIN_DATA}/socialforge/brands/{brand}/asset-index.json` — when
-   `CLAUDE_PLUGIN_DATA` (or the Agent Plugins name `PLUGIN_DATA`) is set and the directory
-   exists. This survives sessions and plugin updates.
-2. `~/socialforge-workspace/brands/{brand}/asset-index.json` — the fallback when neither
-   variable is set (or the directory does not exist).
+1. `$CLAUDE_PLUGIN_DATA/socialforge/brands/{brand}/asset-index.json` — when the commands
+   Claude runs are given `CLAUDE_PLUGIN_DATA` (or the Agent Plugins name `PLUGIN_DATA`) and
+   the directory exists. Claude Code fills the variable into skill text but does not pass it
+   to commands, so on Claude Code this root is not used.
+2. `~/socialforge-workspace/brands/{brand}/asset-index.json` — otherwise, and always on
+   Claude Code.
 
-If an index "disappeared", check which of the two roots the current host resolves before
-re-indexing: a different host or a missing data variable lands in the other location.
+`python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init` prints the
+root in use as `workspace`. If an index "disappeared", run it before re-indexing: a
+different host lands in the other location, and a brand an earlier SocialForge version
+saved under Claude Code's plugin-data folder shows under `legacy`; `--action adopt-legacy`
+copies it into the workspace (it overwrites nothing).
 
 ## `--source` and `--refresh`
 

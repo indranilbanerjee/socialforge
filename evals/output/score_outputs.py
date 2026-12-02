@@ -86,6 +86,9 @@ _META_LABELS = {
 }
 _LABEL_RE = re.compile(r"^\s*(?:\*\*|__)?([A-Za-z][A-Za-z /()&'-]{0,40}?)(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*(.*)$")
 _MD_HEADER_RE = re.compile(r"^\s*#{1,6}\s+(.+?)\s*#*\s*$")
+# a divider that names a section: "--- First comment ---", "=== Caption ===", "[First comment]"
+# (the first real run wrote "--- First comment ---", and the hashtags under it were read as caption)
+_DIVIDER_RE = re.compile(r"^\s*(?:[-=_~*]{2,}\s*|\[)([A-Za-z][A-Za-z /()&'-]{0,40}?)(?:\s*[-=_~*]{2,}|\])\s*:?\s*$")
 
 
 def _label_kind(label):
@@ -130,6 +133,11 @@ def parse_copy_file(text):
                 current = kind
             else:
                 sections["meta"].append(line)  # a title line is not published; the section does not change
+            continue
+        divider = _DIVIDER_RE.match(line)
+        if divider and _label_kind(divider.group(1)):
+            labelled = True
+            current = _label_kind(divider.group(1))
             continue
         match = _LABEL_RE.match(line)
         kind = _label_kind(match.group(1)) if match else None

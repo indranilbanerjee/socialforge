@@ -563,7 +563,7 @@ Each file respects that platform's character limit, hashtag conventions, and lin
 | **Banned phrases (critical)** | Exact, contains, or regex match | Critical -> BLOCKS | Copy cannot proceed to approval |
 | **Banned phrases (warning)** | Same matching | Warning -> FLAGS | Noted in status tracker, does not block |
 | **Data claims** | Regex patterns: `\d+%`, `\$[\d,]+`, `\d+x` | Warning | "Source verification needed" |
-| **Required disclaimers** | Trigger context in text -> check disclaimer present | Warning | "Add: {disclaimer_text}" |
+| **Required disclaimers** | Trigger word in the copy -> check the disclaimer is in the copy or the first comment | Blocks (a rule may set `"severity": "warning"`) | "Add: {disclaimer_text}" |
 | **Platform rules** | Max hashtags, forbidden content types | Critical/Warning | Blocks or flags |
 | **Image compliance** | Rules from compliance-rules.json | Warning | "Manually verify before publishing" |
 
@@ -571,7 +571,7 @@ Each file respects that platform's character limit, hashtag conventions, and lin
 
 Each banned phrase entry in compliance-rules.json has a `match_type`:
 
-- **`exact`**: The entire copy text must equal the phrase (rarely used).
+- **`exact`**: The phrase appears as a whole word or phrase (so `ad` does not match `advice`).
 - **`contains`**: The phrase appears anywhere in the copy as a substring. Case sensitivity controlled by `case_sensitive` field.
 - **`regex`**: The phrase is treated as a regular expression pattern. Used for complex patterns like catching variations ("guarantee", "guaranteed", "guarantees").
 
@@ -870,8 +870,10 @@ Runs all 8 phases in sequence. Phases execute sequentially (Phase 0 -> 1 -> 2 ->
 
 ### Persistent Brand Data
 
+The workspace folder: `~/socialforge-workspace/` on Claude Code, which does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs; `$CLAUDE_PLUGIN_DATA/socialforge/` on a host that does. `status_manager.py --action session-init` prints the one in use.
+
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/
+~/socialforge-workspace/
 +-- brands/
 |   +-- greenleaf-organics/
 |   |   +-- brand-config.json           <- Identity, colors, fonts, visual style, hashtags
@@ -1101,7 +1103,7 @@ The primary cost driver is the number of image generations, then video clips, wh
 | Copy adaptation | Yes | Yes |
 | Compliance checking | Yes | Yes |
 | Preview rendering (Playwright) | Partial (same as carousel) | Yes |
-| Brand configs persist | Yes (${CLAUDE_PLUGIN_DATA}) | Yes (${CLAUDE_PLUGIN_DATA}) |
+| Brand configs persist | Within the session (the VM's filesystem resets, plugin data folder included: [claude-code#51398](https://github.com/anthropics/claude-code/issues/51398)) | Yes (`~/socialforge-workspace/`) |
 | All 12 HTTP connectors | Yes | Yes |
 | Document assembly (docx-js) | Yes (Node.js available in Cowork VM) | Yes |
 | Scheduled production | Yes (Cowork scheduled tasks) | Yes (/schedule, /loop) |
@@ -1113,7 +1115,7 @@ Cowork runs in a sandboxed VM with Python 3.10.12 and Node.js 22.22. Key conside
 - **pip works** and pypi.org is allowlisted. Most pure-Python packages install fine.
 - **C-extension packages** (like rembg, which depends on onnxruntime) may fail to build. The fallback for background removal is a simpler threshold-based approach (works for white/solid backgrounds, not for complex scenes).
 - **Playwright chromium** requires a separate binary install step. If not available, carousel and preview rendering are skipped and posts are shown with raw images + copy in the conversation.
-- **Filesystem is session-scoped** except for `${CLAUDE_PLUGIN_DATA}`, which persists. All brand configs and indexes use plugin data. Production outputs may need to be exported (to Drive, Cloudinary, or downloaded) before session ends.
+- **Filesystem is session-scoped**, and the plugin data folder resets with it ([claude-code#51398](https://github.com/anthropics/claude-code/issues/51398), open). Brand configs, indexes and production outputs need to be exported (to Drive, Cloudinary, or downloaded) before the session ends.
 - **Google Drive** is available as a platform-level integration (Settings -> Integrations). Assets stored in Drive can be accessed directly.
 
 ### Claude Code-Specific Notes

@@ -350,6 +350,36 @@ def generate_bilingual(copy_text, platform, primary_lang="en", secondary_lang=No
     }
 
 
+FIRST_COMMENT_LABEL = "First comment:"
+COPY_FILE_SUFFIX = "-copy.txt"
+
+
+def copy_file_text(result):
+    """The saved copy file, in the one layout every SocialForge step and reviewer reads: the post
+    exactly as published, then, for a platform whose hashtags go in the first comment, a
+    "First comment:" line and the comment. Nothing else: a person pastes from this file."""
+    text = result["post_text"].strip()
+    if result.get("first_comment"):
+        text += f"\n\n{FIRST_COMMENT_LABEL}\n{result['first_comment'].strip()}"
+    return text + "\n"
+
+
+def save_copy_file(result, path):
+    """Write the copy file; refuse a file name that is not a copy file, and copy that is over the
+    platform's limit (shorten it and run again instead of saving a post that cannot be published)."""
+    target = Path(path)
+    if not target.name.endswith(COPY_FILE_SUFFIX):
+        return f"--save writes copy files only: the name must end in '{COPY_FILE_SUFFIX}', not {target.name!r}"
+    if target.is_dir():
+        return f"--save names a folder, not a file: {path}"
+    if not result.get("within_limit"):
+        return (f"not saved: the post is {result['post_char_count']} of {result['char_limit']} "
+                f"({result['count_method']}); shorten it and run again")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(copy_file_text(result), encoding="utf-8")
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description="SocialForge Copy Adapter")
     # Required for an adaptation, but must stay optional so --list-platforms works
@@ -369,6 +399,10 @@ def main():
     parser.add_argument("--sources", action="store_true",
                         help="Print where each platform's limits came from and what is "
                              "confirmed, differs or unsourced")
+    parser.add_argument("--save", default=None, metavar="PATH",
+                        help="Also write the copy file (production/copy/post-{id}-{platform}-copy.txt) in "
+                             "SocialForge's one layout: the post, then 'First comment:' and the comment "
+                             "where the platform uses one. Refuses copy over the limit.")
     args = parser.parse_args()
 
     if _DATA_ERROR:
@@ -418,6 +452,13 @@ def main():
         result["bilingual"] = generate_bilingual(
             result["copy"], args.platform, primary_lang, args.secondary_lang, args.bilingual_mode
         )
+
+    if args.save and "error" not in result:
+        refused = save_copy_file(result, args.save)
+        if refused:
+            result["error"] = refused
+        else:
+            result["saved_to"] = str(Path(args.save).resolve())
 
     print(json.dumps(result, indent=2))
     if "error" in result:   # an unknown platform or unusable text is a refusal, not a success

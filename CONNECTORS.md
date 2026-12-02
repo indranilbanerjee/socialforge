@@ -35,7 +35,7 @@ SocialForge supports multiple asset storage backends. The priority order:
 | **Cloudinary** | ✅ HTTP MCP | ✅ HTTP MCP | Professional DAM (transformations, CDN, tagging) |
 | **Local folder** | Session-only (VM resets) | ✅ Persistent | Solo users, local workflows |
 
-**Brand configs and indexes** are stored in the persistent plugin data directory (`${CLAUDE_PLUGIN_DATA}/socialforge/`), which survives across sessions and plugin updates in both Cowork and Claude Code.
+**Brand configs and indexes** are stored in the SocialForge workspace folder: `~/socialforge-workspace/` on Claude Code, which survives sessions and plugin updates. Claude Code does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs; a host that does gets `$CLAUDE_PLUGIN_DATA/socialforge/`. In Cowork the VM's filesystem resets at session end, so export what you need to keep.
 
 **Asset images** stay in their original location (Drive, Cloudinary, local). SocialForge stores only the AI-analyzed metadata index, not the images themselves.
 

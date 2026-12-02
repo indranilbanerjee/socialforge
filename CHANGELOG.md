@@ -9,9 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### A missing required disclaimer blocks the post
+
+- `compliance_check.py` raised a missing required disclaimer as a warning only, so a giveaway post without its terms, or a paid post without "#ad", passed the gate with exit 0. Now the post is BLOCKED (exit 1) unless the brand's rule sets a warning-level `"severity"` (`warning`, `advisory`, `info` and similar); a severity it does not know blocks, with a note. Because firing now blocks, a trigger matches as a whole word (a plural counts): the trigger "ad" no longer fires inside "advice". The disclaimer matches regardless of case and line breaks, a link in it matches with or without `https://` or `www.` (the eval's reference giveaway post wrote the terms link as `https://...` and would otherwise have been blocked), and it counts in the first comment when one is passed with the new `--first-comment`. The adapt-copy skill runs the check with the post and its first comment. `tests/test_required_disclaimers.py` has 9 tests: 7 fail on the old script, and 2 are controls that pass either way. Every skill, command and reference that now runs `status_manager.py` carries the standard script-location line.
+
+### One workspace folder: skills now name the folder the scripts use
+
+- Skills, commands and agents told the session to save under `${CLAUDE_PLUGIN_DATA}/socialforge/`, while every script uses `~/socialforge-workspace/`. Claude Code passes `CLAUDE_PLUGIN_DATA` only to hooks and MCP servers, not to the commands a session runs, and it protects everything under `~/.claude/`, where that folder lives. So a session could split one brand across two folders, which the output eval's first run did. Every skill, command, agent, reference and doc that named the old folder now names `~/socialforge-workspace/`.
+- `status_manager.py --action session-init` now lists brands and months left in the old plugin data folder (`legacy`, with what to do next), and the new `--action adopt-legacy` copies over only what the workspace is missing. It never overwrites or deletes anything, and it reports what it copied and what is in both places. `/socialforge:status` and the brand manager offer it. `tests/test_workspace_folder.py` (3 tests, run with a temporary home folder) fails on the old text and script.
+
+### The copy file is saved by the adapter, in one layout
+
+- The adapt-copy skill told the session to save `post-{id}-{platform}-copy.txt` by hand, so each session invented its own layout; the eval's first run used a `--- First comment ---` divider that the review steps did not expect. `adapt_copy.py --save <path>` now writes the file in the one layout every later step reads: the post exactly as published, then a `First comment:` line and the comment where the platform takes hashtags there (Instagram). It refuses a name that is not a copy file and copy over the platform's limit. The skill and the copy-adapter agent say never to write the file by hand. `tests/test_copy_file_layout.py` checks the layout and that the file reads back as meant.
+
 ### An eval that scores what SocialForge writes, not only where a request goes
 
 `evals/output/` sends four real requests for a fictional oat-drink brand (a 12-post January calendar and three single posts) and scores the copy SocialForge saves against a written rubric (`evals/output/RUBRIC.md`): platform limits measured with `adapt_copy.py`'s own counting, hashtag caps and placement, link mechanism, the brief's required disclaimers, banned and false claims, the brand's own compliance gate, invented figures, word-for-word quotes, voice rules, and whether the reply flags dropped hashtags and briefs that break the rules. The fixtures plant the traps a customer is most exposed to. The scorer is free and deterministic; the runner (`run_output_eval.py`) is paid, needs `--yes-spend`, and caps every case. A hand-written reference run scores 100% and each planted fault fails its own check (40 new tests). The voice checks fired on 0 of 4,000 human-written 2017 tweets.
+
+The first real runs showed four scorer misreadings, each now fixed with a test that fails on the old scorer. A visual direction that rules a subject out ("no children's hands") counted as showing it. A reminder to check images by hand was read as a visual direction. A divider label (`--- First comment ---`, `=== ... ===`, `[...]`) was not read, so hashtags in the first comment were scored as caption hashtags. "Thank our cafe partners" passed for any post that named a cafe; it now needs the thanks and the cafe in the same sentence. The baseline run scores 241 of 241 checks with 17 of 17 posts publishable.
 
 ---
 

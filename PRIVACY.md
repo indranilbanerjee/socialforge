@@ -4,7 +4,7 @@
 
 **Your AI host does the model calls.** SocialForge is a set of instructions and local scripts that run inside the agent you already use (Claude Code, Cowork, Codex, Cursor, Copilot CLI, Antigravity, Hermes Agent, OpenClaw or Grok). Prompts and outputs go to that host's model provider under that provider's own terms and privacy policy.
 
-**Where your data lives.** Brand configs, asset indexes, calendars, generated creative and the approval ledger are written to your host's plugin data folder, or to `~/socialforge-workspace/` when the host provides none.
+**Where your data lives.** Brand configs, asset indexes, calendars, generated creative and the approval ledger are written to the SocialForge workspace folder on your machine: `~/socialforge-workspace/` on Claude Code, or `$CLAUDE_PLUGIN_DATA/socialforge/` on a host that passes that variable to the commands Claude runs.
 
 **Connections you choose.** The plugin ships with no connector switched on. When you connect a service yourself (for example an image or video generation provider, or a scheduling tool), the data you ask it to send goes to that service under its own terms. API keys you configure stay on your machine. For a key in an environment variable SocialForge records only the variable name in `credentials.json` in its data folder and reads the value when it runs; a key you pipe or type in goes to your OS keychain when the optional `keyring` package is installed, and otherwise to that file in plain text, with a warning. The Vertex AI service-account file is used where you keep it, not copied. On Windows the file is limited to your account with `icacls`; on macOS and Linux with `chmod 600`.
 

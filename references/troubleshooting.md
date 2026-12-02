@@ -1,5 +1,7 @@
 # Troubleshooting Guide
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 Common SocialForge errors with causes and fixes.
 
 ---
@@ -8,12 +10,13 @@ Common SocialForge errors with causes and fixes.
 
 **When:** Any command that requires brand context (most commands).
 
-**Cause:** No `brand-config.json` exists at `${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand-slug>/` (or the fallback `~/socialforge-workspace/brands/<brand-slug>/`), or the slug doesn't match.
+**Cause:** No `brand-config.json` exists in the workspace's `brands/<brand-slug>/` folder (`~/socialforge-workspace/brands/<brand-slug>/` on Claude Code), or the slug doesn't match.
 
 **Fix:**
-1. Run `/socialforge:brand-setup` to create a new brand profile.
-2. If the brand exists, check the slug: `ls "$CLAUDE_PLUGIN_DATA/socialforge/brands/"` — or `ls ~/socialforge-workspace/brands/` when `CLAUDE_PLUGIN_DATA` is unset — and verify the directory name matches exactly.
-3. Ensure `brand-config.json` contains valid JSON with `brand_name` and `brand_slug` fields.
+1. Run `python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init`. It prints the workspace and its brands. If it lists `legacy` items, an earlier SocialForge version saved the brand in Claude Code's plugin-data folder, where the scripts never look: `--action adopt-legacy` copies it across and overwrites nothing.
+2. If the brand isn't there at all, run `/socialforge:brand-setup` to create it.
+3. If it is there under another name, check the slug and verify the directory name matches exactly.
+4. Ensure `brand-config.json` contains valid JSON with `brand_name` and `brand_slug` fields.
 
 ---
 

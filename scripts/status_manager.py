@@ -36,6 +36,60 @@ def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
 
 
+def legacy_roots():
+    """Claude Code's plugin-data folders for SocialForge (~/.claude/plugins/data/<plugin id>/socialforge).
+
+    Earlier skill text told Claude to save brands and months there, because Claude Code fills
+    ${CLAUDE_PLUGIN_DATA} into skill text. It never passes the variable to the commands Claude
+    runs, so every script used ~/socialforge-workspace instead: one brand, two folders. These
+    folders are only ever read here; Claude Code protects ~/.claude and asks before each write."""
+    base = Path.home() / ".claude" / "plugins" / "data"
+    if not base.is_dir():
+        return []
+    roots = []
+    for plugin in sorted(base.iterdir()):
+        root = plugin / "socialforge"
+        if plugin.is_dir() and "socialforge" in plugin.name.lower() and root.is_dir() and root.resolve() != WORKSPACE.resolve():
+            roots.append(root)
+    return roots
+
+
+def legacy_items():
+    """Each brand folder and each month folder under a legacy root, and whether the workspace has it."""
+    items = []
+    for root in legacy_roots():
+        brands, output = root / "brands", root / "output"
+        for brand in sorted(brands.iterdir()) if brands.is_dir() else []:
+            if brand.is_dir() and not brand.name.startswith("_"):
+                items.append({"kind": "brand", "name": brand.name, "path": str(brand),
+                              "target": str(WORKSPACE / "brands" / brand.name)})
+        for brand in sorted(output.iterdir()) if output.is_dir() else []:
+            for month in sorted(brand.iterdir()) if brand.is_dir() else []:
+                if month.is_dir():
+                    items.append({"kind": "month", "name": f"{brand.name}/{month.name}", "path": str(month),
+                                  "target": str(WORKSPACE / "output" / brand.name / month.name)})
+    for item in items:
+        item["in_workspace"] = Path(item["target"]).exists()
+    return items
+
+
+def adopt_legacy():
+    """Copy every legacy brand and month the workspace lacks into the workspace. Nothing is
+    overwritten and nothing is removed: a name in both places is listed for a person to compare."""
+    import shutil
+    copied, both = [], []
+    for item in legacy_items():
+        if item["in_workspace"]:
+            both.append(item)
+            continue
+        shutil.copytree(item["path"], item["target"])
+        copied.append(item)
+    print(json.dumps({"workspace": str(WORKSPACE), "copied": copied, "in_both_places": both,
+                      "note": "The legacy folders are left as they were. Where a name is in both places, the "
+                              "workspace copy is the one SocialForge uses; compare them before deleting either."},
+                     indent=2))
+
+
 def session_init():
     """Initialize workspace on session start."""
     WORKSPACE.mkdir(parents=True, exist_ok=True)
@@ -48,6 +102,11 @@ def session_init():
     brands = [d.name for d in brands_dir.iterdir() if d.is_dir() and not d.name.startswith("_")]
 
     result = {"workspace": str(WORKSPACE), "brands": brands, "brand_count": len(brands)}
+    missing = [i for i in legacy_items() if not i["in_workspace"]]
+    if missing:
+        result["legacy"] = missing
+        result["legacy_next"] = ("An earlier SocialForge version saved these in Claude Code's plugin-data folder, "
+                                 "where the scripts never look. Run --action adopt-legacy to copy them into the workspace.")
     print(json.dumps(result, indent=2))
 
 
@@ -311,7 +370,8 @@ def init_month(brand, month, force=False):
 
 def main():
     parser = argparse.ArgumentParser(description="SocialForge Status Manager")
-    parser.add_argument("--action", required=True, choices=["session-init", "update-status", "get-summary", "init-month", "get-post-folder"])
+    parser.add_argument("--action", required=True, choices=["session-init", "adopt-legacy", "update-status", "get-summary",
+                                                            "init-month", "get-post-folder"])
     parser.add_argument("--brand", default=None)
     parser.add_argument("--month", default=None)
     parser.add_argument("--post-id", default=None)
@@ -329,6 +389,8 @@ def main():
 
     if args.action == "session-init":
         session_init()
+    elif args.action == "adopt-legacy":
+        adopt_legacy()
     elif args.action == "update-status":
         if not all([args.brand, args.month, args.post_id, args.status]):
             print("Error: --brand, --month, --post-id, --status required", file=sys.stderr)

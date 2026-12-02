@@ -5,7 +5,11 @@ argument-hint: "[--brand <name>]"
 
 # Status
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 Show the production dashboard for the current brand and month.
+
+First run `python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init`. It prints the workspace folder every SocialForge script reads (`~/socialforge-workspace` on Claude Code). If it lists `legacy` items (brands or months an earlier SocialForge version saved in Claude Code's plugin-data folder, where the scripts never look), tell the user and offer `--action adopt-legacy`, which copies them into the workspace and overwrites nothing.
 
 ## Output
 ```

@@ -1,18 +1,22 @@
 # Approval Chain Schema Reference
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 JSON schema for `approval-chain.json` — defines who reviews content and when reminders and escalations go out.
 
 ## Location
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand-slug>/approval-chain.json
-```
-
-When `CLAUDE_PLUGIN_DATA` is unset, the scripts fall back to:
-
-```
 ~/socialforge-workspace/brands/<brand-slug>/approval-chain.json
 ```
+
+That is the folder SocialForge's scripts use on Claude Code, which does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs. On a host that does, they use:
+
+```
+$CLAUDE_PLUGIN_DATA/socialforge/brands/<brand-slug>/approval-chain.json
+```
+
+`python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init` prints the folder in use.
 
 ## Top-Level Fields
 

@@ -14,7 +14,7 @@ Scan a brand's photo library and create an AI-powered asset index. Each image is
 
 ## Context efficiency
 
-Asset-heavy skill. **Grep before Read** the asset catalog (`${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
+Asset-heavy skill. **Grep before Read** the asset catalog (`~/socialforge-workspace/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
 
 ## How It Works
 
@@ -95,7 +95,7 @@ Asset Index Complete: acme-corp
   Background-removable: 23 assets (suitable for ANCHOR_COMPOSE mode)
   Style reference candidates: 8 images suggested
 
-  Saved: ${CLAUDE_PLUGIN_DATA}/socialforge/brands/acme-corp/asset-index.json
+  Saved: ~/socialforge-workspace/brands/acme-corp/asset-index.json
 
 Would you like to:
 - Review style reference candidates? (I'll show all 8 with descriptions)
@@ -115,7 +115,7 @@ Would you like to:
 
 `--source` may be omitted on a refresh: the script reuses the source recorded by the previous index and stops only when none was recorded. Only re-analyzes new or modified images since last index. Compares file timestamps with `indexed_at` in asset-index.json.
 
-Where the index is written (including the fallback location when no plugin data directory is set) and how `--source` is resolved: read [storage-and-refresh.md](storage-and-refresh.md) when the user asks where the index lives or why a refresh behaved a given way.
+Where the index is written (`~/socialforge-workspace` on Claude Code, and the other location on a host that passes a plugin data folder to commands) and how `--source` is resolved: read [storage-and-refresh.md](storage-and-refresh.md) when the user asks where the index lives or why a refresh behaved a given way.
 
 ## Cost Awareness
 

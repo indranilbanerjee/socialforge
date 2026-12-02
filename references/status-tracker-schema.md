@@ -9,14 +9,16 @@ JSON schema for `status-tracker.json` — the per-month production ledger: coars
 ## Location
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/output/<brand-slug>/<month>/status-tracker.json
-```
-
-When `CLAUDE_PLUGIN_DATA` is unset, the script falls back to:
-
-```
 ~/socialforge-workspace/output/<brand-slug>/<month>/status-tracker.json
 ```
+
+That is the folder SocialForge's scripts use on Claude Code, which does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs. On a host that does, they use:
+
+```
+$CLAUDE_PLUGIN_DATA/socialforge/output/<brand-slug>/<month>/status-tracker.json
+```
+
+`python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init` prints the folder in use.
 
 Created by `python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action init-month --brand <slug> --month <YYYY-MM>`.
 

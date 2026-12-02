@@ -15,7 +15,7 @@ Build a self-contained HTML gallery showing every post in the month with its gen
 2. For each post, locate the generated image, video (plus any alternative cut), and copy file
 3. Build the gallery HTML — `build_gallery.py` generates the markup inline; it does not read a template file
 4. Embed images and videos as base64 data URIs so the file is self-contained
-5. Save to `${CLAUDE_PLUGIN_DATA}/socialforge/output/{brand}/{month}/review/gallery.html` (falls back to `~/socialforge-workspace/output/...` when `${CLAUDE_PLUGIN_DATA}` is unset)
+5. Save to `~/socialforge-workspace/output/{brand}/{month}/review/gallery.html`
 
 ## Step 6 (optional) — Offer a hosted copy for review
 

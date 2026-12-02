@@ -9,7 +9,7 @@ Open-source agency-grade social media production engine — **21 skills · 18 co
 [![Version](https://img.shields.io/badge/version-1.32.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/socialforge?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/socialforge/stargazers)
-[![Tests](https://img.shields.io/badge/tests-899%2F899%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-921%2F921%20passing-brightgreen.svg)](tests/)
 [![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1320)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](references/c2pa-production-cert.md)
 
@@ -103,7 +103,7 @@ The amber steps are yours: nothing is spent before the quote is approved, and no
    ```
 
    Repeat the last two lines in each folder that needs it. The switch is saved in that folder's `.claude/settings.local.json`, which stays out of git. The Claude desktop app's Code tab reads the same settings.
-2. **Connect image and video generation (one time).** Run `/socialforge:setup`. Your admin gives you a Google Cloud service-account JSON key file (Vertex AI, images) and a WaveSpeed API key (video). Setup lists any missing Python packages with the exact pinned install command and installs only after you say `yes`; you point it at the key file and set `WAVESPEED_API_KEY` in your environment, and never paste a key into the chat. It records the key file's path and, for a key in an environment variable, only the variable's name in `${CLAUDE_PLUGIN_DATA}`; the key itself is read from the environment each run and never written (see [SECURITY.md](SECURITY.md) for the keychain option and Windows file permissions). Without this step image and video generation will not work; everything else (calendar parsing, copy adaptation, review galleries) runs normally. Check it with `/socialforge:status`. No accounts yet? See [Admin Setup](#admin-setup-one-time).
+2. **Connect image and video generation (one time).** Run `/socialforge:setup`. Your admin gives you a Google Cloud service-account JSON key file (Vertex AI, images) and a WaveSpeed API key (video). Setup lists any missing Python packages with the exact pinned install command and installs only after you say `yes`; you point it at the key file and set `WAVESPEED_API_KEY` in your environment, and never paste a key into the chat. It records the key file's path and, for a key in an environment variable, only the variable's name in the workspace folder (`~/socialforge-workspace/` on Claude Code); the key itself is read from the environment each run and never written (see [SECURITY.md](SECURITY.md) for the keychain option and Windows file permissions). Without this step image and video generation will not work; everything else (calendar parsing, copy adaptation, review galleries) runs normally. Check it with `/socialforge:status`. No accounts yet? See [Admin Setup](#admin-setup-one-time).
 3. `/socialforge:brand-setup [brand-name]` configures the brand (5-10 min).
 4. `/socialforge:index-assets [brand-name]` indexes the brand photo library.
 5. `/socialforge:new-month [brand] [YYYY-MM]` starts the monthly production.
@@ -280,7 +280,7 @@ SocialForge sends nothing to its author and has no telemetry, no hooks and no au
 
 ## Storage
 
-Brand configs and asset indexes persist across sessions via `${CLAUDE_PLUGIN_DATA}`. Asset images stay in Google Drive, Cloudinary, or local folders. See the [User Guide](docs/USER-GUIDE.md#13-where-your-data-lives) for details.
+Brand configs and asset indexes persist across sessions in the workspace folder, `~/socialforge-workspace/` on Claude Code. Asset images stay in Google Drive, Cloudinary, or local folders. See the [User Guide](docs/USER-GUIDE.md#13-where-your-data-lives) for details.
 
 ## Current Release (v1.32.0)
 

@@ -14,7 +14,7 @@ One-time setup that records where each credential lives. A key kept in an enviro
 
 ## Context efficiency
 
-Asset-heavy skill. **Grep before Read** the asset catalog (`${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
+Asset-heavy skill. **Grep before Read** the asset catalog (`~/socialforge-workspace/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
 
 ## What This Does
 
@@ -280,7 +280,7 @@ Share both the API key AND secret with your team. Both are needed for authentica
 
 ## Security Notes
 
-- `credentials.json` in the plugin data folder (or `~/socialforge-workspace/`) records where each credential lives. For a key in an environment variable it holds only the variable name: the key is never written, and the scripts read it from the environment each time.
+- `credentials.json` in the workspace folder (`~/socialforge-workspace/` on Claude Code; `status_manager.py --action session-init` prints it) records where each credential lives. For a key in an environment variable it holds only the variable name: the key is never written, and the scripts read it from the environment each time.
 - The GCP service-account JSON is used where you keep it: setup records its path and makes no copy. Keep the file there and readable only by you. Setup before 1.31.0 copied it to `gcp-credentials.json`; that copy is no longer used and is reported by `status` until you delete it.
 - A key given through `--api-key-stdin` or `--prompt` goes to the OS keychain (Windows Credential Manager, macOS Keychain, the Secret Service on Linux) when the optional `keyring` package is installed and has a working backend. Without one it is written to `credentials.json` in plain text, and the result and `status` say so.
 - File permissions: on macOS and Linux the files are `chmod 600`. On Windows chmod does nothing useful (it only sets the read-only flag), so setup also runs `icacls <file> /inheritance:r /grant:r <you>:F`, which removes inherited access and leaves only your account. If that fails, the result says so. An administrator of the machine can still read any file.

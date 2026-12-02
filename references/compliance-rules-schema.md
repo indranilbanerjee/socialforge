@@ -1,5 +1,7 @@
 # Compliance Rules Schema Reference
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 JSON schema for `compliance-rules.json` — enforces banned phrases, required disclaimers, and platform-specific content policies.
 
 `scripts/compliance_check.py` is the enforcing implementation and the source of truth for the shapes below.
@@ -7,14 +9,16 @@ JSON schema for `compliance-rules.json` — enforces banned phrases, required di
 ## Location
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand-slug>/compliance-rules.json
-```
-
-When `CLAUDE_PLUGIN_DATA` is unset, the script falls back to:
-
-```
 ~/socialforge-workspace/brands/<brand-slug>/compliance-rules.json
 ```
+
+That is the folder SocialForge's scripts use on Claude Code, which does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs. On a host that does, they use:
+
+```
+$CLAUDE_PLUGIN_DATA/socialforge/brands/<brand-slug>/compliance-rules.json
+```
+
+`python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init` prints the folder in use.
 
 ## Top-Level Fields
 
@@ -61,7 +65,7 @@ Each entry in the array:
 
 ## `required_disclaimers`
 
-Two forms are accepted. `compliance_check.py` normalizes both to `(trigger, disclaimer text, platforms)`.
+Two forms are accepted. `compliance_check.py` normalizes both to `(trigger, disclaimer text, platforms, severity)`.
 
 **Mapping form (preferred)** — an object keyed by trigger:
 
@@ -69,6 +73,7 @@ Two forms are accepted. `compliance_check.py` normalizes both to `(trigger, disc
 |-----------|------|-------------|
 | `disclaimer_text` | string | Text that must be included (`disclaimer` also accepted) |
 | `platforms` | array | Platforms where this applies (empty or absent = all) |
+| `severity` | string | Optional. Absent or `"block"`: a missing disclaimer blocks the post. `"warning"`: it is flagged only |
 
 ```json
 {
@@ -91,8 +96,9 @@ Two forms are accepted. `compliance_check.py` normalizes both to `(trigger, disc
 |-----------|------|-------------|
 | `trigger` | string | Keyword that activates the disclaimer (entries without one are skipped) |
 | `disclaimer` | string | Text that must be included (`disclaimer_text` also accepted) |
-| `placement` | string | `"footer"`, `"inline"`, or `"first_comment"` — advisory metadata; not enforced by the checker |
+| `placement` | string | `"footer"`, `"inline"`, or `"first_comment"`. The checker does not enforce the position; a disclaimer in the first comment counts when the comment is passed with `--first-comment` |
 | `platforms` | array | Platforms where this applies (empty = all) |
+| `severity` | string | Optional. Absent or `"block"`: a missing disclaimer blocks the post. `"warning"`: it is flagged only |
 
 ```json
 {
@@ -107,7 +113,7 @@ Two forms are accepted. `compliance_check.py` normalizes both to `(trigger, disc
 }
 ```
 
-A missing disclaimer is raised as a **warning**, never a hard stop.
+A missing required disclaimer **blocks** the post: "required" means it cannot go out without it. A rule that only wants a reminder sets `"severity": "warning"`. The trigger matches as a whole word or phrase (a plural counts: `giveaway` finds `giveaways`; `ad` does not fire on `read`), and the disclaimer matches regardless of case and line breaks, with a link in it written with or without `https://` or `www.`.
 
 ## `image_compliance`
 
@@ -192,6 +198,7 @@ Per-platform overrides keyed by platform name:
 - `"block"` and `"critical"` severities both halt the pipeline and require human override. The checker returns `status: "BLOCKED"` when any is triggered.
 - Any other severity (`"warn"`, `"warning"`) flags the issue but allows progression with acknowledgment. The checker returns `status: "WARNING"`.
 - Forbidden content types matched via `platform_specific_rules.<platform>.forbidden_content_types` are always critical.
-- Data-claim matches, hashtag-limit overruns, missing disclaimers, and image rules are always warnings.
+- A missing required disclaimer blocks, unless its rule sets `"severity": "warning"`.
+- Data-claim matches, hashtag-limit overruns, and image rules are always warnings.
 - With no violations and no warnings the checker returns `status: "PASSED"`.
 - A missing `compliance-rules.json` returns `status: "SKIPPED"` — no rules are applied and nothing is blocked.

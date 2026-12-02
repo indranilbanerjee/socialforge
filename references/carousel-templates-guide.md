@@ -17,9 +17,9 @@ assets/carousel-templates/
 A brand can override any template by dropping a file with the **same filename** into its workspace:
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand-slug>/carousel-templates/<template-file>.html
-# fallback when CLAUDE_PLUGIN_DATA is unset:
 ~/socialforge-workspace/brands/<brand-slug>/carousel-templates/<template-file>.html
+# on a host that passes CLAUDE_PLUGIN_DATA to commands (Claude Code does not):
+$CLAUDE_PLUGIN_DATA/socialforge/brands/<brand-slug>/carousel-templates/<template-file>.html
 ```
 
 If the brand override exists it wins; otherwise the shipped template is used.

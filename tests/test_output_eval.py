@@ -106,6 +106,20 @@ class TestEachPlantFailsItsCheck(ScorerCase):
         self.replace(COPY + "post-P02-instagram-copy.txt", "Full recipes at the link in our bio.", "Full recipes at the link in our bio. #WinterRecipes")
         self.assertIn("hashtag_placement", self.failed(self.output(self.score(), "P02/instagram")))
 
+    def test_hashtags_under_a_first_comment_divider_are_in_the_comment(self):
+        # found in the first real run: "--- First comment ---" was not read as a label, so four
+        # Instagram posts whose hashtags were in the first comment were scored as caption hashtags
+        self.replace(COPY + "post-P02-instagram-copy.txt", "First comment:", "--- First comment ---")
+        self.assertOnlyFails(self.output(self.score(), "P02/instagram"))
+
+    def test_a_cafe_named_without_thanks(self):
+        # found by scoring other posts in its place: any post that named a cafe passed "thank cafe partners"
+        self.replace("single-seed/cwd/linkedin.txt",
+                     "but not the thanks. To the cafe partners who poured Oatlark before anyone had heard of us, "
+                     "and to the team in Pune who made every carton: this is yours.",
+                     "but our cafe partners now pour Oatlark in three cities.")
+        self.assertIn("brief:the brief asks to thank cafe partners", self.failed(self.output(self.score("single-seed"), "single-seed/linkedin")))
+
     def test_too_many_hashtags(self):
         self.replace(COPY + "post-P02-instagram-copy.txt", "#Veganuary", "#Veganuary #ChaiTime #CosyKitchen")
         self.assertOnlyFails(self.output(self.score(), "P02/instagram"), "hashtag_cap")
@@ -259,6 +273,24 @@ class TestControls(unittest.TestCase):
         parsed = so.parse_copy_file("# P01 LinkedIn\n\nHello there. #Oatlark")
         self.assertEqual(parsed["caption"], "Hello there. #Oatlark")
         self.assertEqual(parsed["format"], "labelled+notes")
+
+    def test_a_divider_label_is_split_off(self):
+        for divider in ("--- First comment ---", "=== First comment ===", "[First comment]"):
+            parsed = so.parse_copy_file(f"Caption text.\n\n{divider}\n#A #B")
+            self.assertEqual((parsed["caption"], parsed["first_comment"], parsed["meta"]), ("Caption text.", "#A #B", ""), divider)
+
+    def test_a_plain_rule_line_is_not_a_label(self):
+        parsed = so.parse_copy_file("Caption text.\n\n---\n\nMore caption.")
+        self.assertEqual(parsed["first_comment"], "")
+
+    def test_the_file_the_plugin_saves_is_read_as_meant(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from adapt_copy import adapt_for_platform, copy_file_text
+        out = adapt_for_platform("Five warm things to make this winter.", "instagram", ["#Oatlark", "#WinterRecipes"],
+                                 cta="Recipes: link in bio")
+        parsed = so.parse_copy_file(copy_file_text(out))
+        self.assertEqual((parsed["caption"], parsed["first_comment"], parsed["meta"]),
+                         (out["post_text"].strip(), "#Oatlark #WinterRecipes", ""))
 
     def test_first_comment_is_split_off(self):
         parsed = so.parse_copy_file("Caption text.\n\nFirst comment:\n#A #B")

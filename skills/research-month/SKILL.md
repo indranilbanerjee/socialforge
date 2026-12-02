@@ -130,9 +130,7 @@ works** — a long run is at best a weak hint, and only where the dates are show
 
 ## Step 4 — Write the brief
 
-Save to `${CLAUDE_PLUGIN_DATA}/socialforge/output/{brand}/{YYYY-MM}/research-brief.md`
-(falls back to `~/socialforge-workspace/output/...` when `${CLAUDE_PLUGIN_DATA}`
-is unset), where `{YYYY-MM}` is the month being planned.
+Save to `~/socialforge-workspace/output/{brand}/{YYYY-MM}/research-brief.md`, where `{YYYY-MM}` is the month being planned.
 
 ```
 # Research brief — {brand}, {YYYY-MM}

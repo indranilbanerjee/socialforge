@@ -14,7 +14,7 @@ Transform a single caption brief into platform-optimized copy for each target pl
 
 ## Context efficiency
 
-Asset-heavy skill. **Grep before Read** the asset catalog (`${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
+Asset-heavy skill. **Grep before Read** the asset catalog (`~/socialforge-workspace/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
 
 ## Process (Per Post x Per Platform)
 
@@ -40,9 +40,9 @@ Asset-heavy skill. **Grep before Read** the asset catalog (`${CLAUDE_PLUGIN_DATA
 
 6. Measure and fit every variant with `adapt_copy.py` (see "Run the adapter" below)
 7. Apply brand hashtags (always_include + campaign-specific), up to each platform's cap, and tell the user which ones the cap dropped
-8. Run compliance check - flag banned phrases, add disclaimers
+8. Run the compliance check, which flags banned phrases and a missing required disclaimer and inserts nothing itself: `python "${CLAUDE_PLUGIN_ROOT}/scripts/compliance_check.py" --brand {brand} --platform {platform} --text "<post>" [--first-comment "<comment>"]`. A missing required disclaimer blocks (exit 1): add the text it suggests yourself, in the caption or, where the rule places it there, the first comment, and run it again
 9. Handle bilingual posts if configured
-10. Save to `production/copy/post-{id}-{platform}-copy.txt`
+10. Save with the adapter, never by hand: add `--save production/copy/post-{id}-{platform}-copy.txt` (inside the month folder) to the final `adapt_copy.py` run. It writes the one layout every later step reads: the post exactly as published, then, where the platform takes hashtags in the first comment (Instagram), a `First comment:` line and the comment. Nothing else goes in the file (no headings, notes or character counts): a person pastes from it, and the review gallery shows it as it is. It refuses copy over the limit; shorten it and run again.
 
 **No significance markers.** Never write a line whose only job is to announce that the next line matters: "here's the thing", "the thing is,", "here's the kicker", "here's where it gets interesting", "that's the part that got me", "let that sink in", "read that again". They read as machine-written, and on a 280-character platform they spend budget the point needs. Lead with the specific instead — "Approvals went from 14 days to 31" beats "Here's the thing about approval timelines". Same for stacked soft adverbs (honestly / genuinely / truly / literally / actually / basically): at most one per caption, never two in a sentence.
 

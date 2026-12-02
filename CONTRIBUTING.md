@@ -64,7 +64,7 @@ python scripts/install_deps.py --install  # installs the pinned versions (the de
 - `argparse` for CLI arguments
 - JSON output via `print(json.dumps(...))`
 - Graceful import fallback for external packages (`try/except ImportError`)
-- No hardcoded paths — resolve the workspace with the standard two-tier lookup: prefer `${CLAUDE_PLUGIN_DATA}/socialforge` when the env var is set and the directory exists, else fall back to `~/socialforge-workspace`
+- No hardcoded paths, resolve the workspace with the standard two-tier lookup: prefer `$CLAUDE_PLUGIN_DATA/socialforge` when the env var is set and the directory exists, else fall back to `~/socialforge-workspace`. Claude Code never sets the variable for the commands Claude runs, so on Claude Code scripts use `~/socialforge-workspace`, and skill text must name that folder, not `${CLAUDE_PLUGIN_DATA}` (Claude Code fills that into skill text, which would send Claude to a different folder from the scripts; `tests/test_workspace_folder.py` guards it)
 
   ```python
   _plugin_data = os.environ.get("CLAUDE_PLUGIN_DATA", "")

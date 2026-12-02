@@ -1,14 +1,16 @@
 # Brand Config Schema Reference
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 JSON schema for `brand-config.json` — the core brand identity file loaded by `/socialforge:brand-setup`.
 
 ## Location
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand-slug>/brand-config.json
+~/socialforge-workspace/brands/<brand-slug>/brand-config.json
 ```
 
-Falls back to `~/socialforge-workspace/brands/<brand-slug>/brand-config.json` when `CLAUDE_PLUGIN_DATA` is not set.
+That is the folder SocialForge's scripts use on Claude Code, which does not pass `CLAUDE_PLUGIN_DATA` to the commands Claude runs. On a host that does, they use `$CLAUDE_PLUGIN_DATA/socialforge/brands/<brand-slug>/brand-config.json`. `python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init` prints the folder in use.
 
 ## Top-Level Fields
 
@@ -144,4 +146,4 @@ A pin is a name asked for, not a promise it keeps working: a deprecated model ru
 
 - `brand_name` and `brand_slug` must be present or the pipeline aborts.
 - `colors.primary` is required — all other color fields fall back to defaults.
-- `brand_slug` must match the directory name under `${CLAUDE_PLUGIN_DATA}/socialforge/brands/` (or `~/socialforge-workspace/brands/` fallback).
+- `brand_slug` must match the directory name under the workspace's `brands/` folder (`~/socialforge-workspace/brands/` on Claude Code).

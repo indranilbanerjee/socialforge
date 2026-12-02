@@ -8,11 +8,13 @@ user-invocable: true
 
 # /socialforge:brand-setup — Brand Manager
 
+> **Script location.** If your host does not set `${CLAUDE_PLUGIN_ROOT}`, the scripts are in this plugin's `scripts/` folder, next to `skills/`. Run them with Python 3.10 or newer: `python`, or `python3` where `python` is not found (macOS, many Linux systems).
+
 Set up a new brand profile or update an existing one. Brand profiles control visual identity, platform config, compliance rules, approval chains, and asset sources for all SocialForge workflows.
 
 ## Context efficiency
 
-Asset-heavy skill. **Grep before Read** the asset catalog (`${CLAUDE_PLUGIN_DATA}/socialforge/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
+Asset-heavy skill. **Grep before Read** the asset catalog (`~/socialforge-workspace/brands/<brand>/asset-index.json`) — never list the asset directory. Reference generated images / videos by path, not by loading metadata. Brand profile loads once per session.
 
 ## Pre-Requisite: Image Generation API
 
@@ -20,7 +22,7 @@ SocialForge generates AI images for social media posts. Before setting up a bran
 
 **Step 0: Check image API (MANDATORY — do this before anything else)**
 
-Run `/socialforge:setup` to configure Google Cloud Vertex AI credentials. Your admin provides a service account JSON file, which `/socialforge:setup` stores securely in the plugin data directory.
+Run `/socialforge:setup` to configure Google Cloud Vertex AI credentials. Your admin provides a service account JSON file, which `/socialforge:setup` uses where you keep it: it records the file's path and makes no copy.
 
 **Alternative providers:** Connect fal.ai or Replicate via the Connectors panel.
 
@@ -219,7 +221,7 @@ Platform-specific hashtag rules:
 
 ## Output
 
-Creates these files in `${CLAUDE_PLUGIN_DATA}/socialforge/brands/{brand-slug}/` (falling back to `~/socialforge-workspace/brands/{brand-slug}/` when `${CLAUDE_PLUGIN_DATA}` is unset):
+Creates these files in `~/socialforge-workspace/brands/{brand-slug}/`, the folder SocialForge's scripts read. On a host that passes a plugin data folder to commands, the scripts use that folder's `socialforge/` instead: `python "${CLAUDE_PLUGIN_ROOT}/scripts/status_manager.py" --action session-init` prints the one in use as `workspace`, so run it first and save there. If it lists `legacy` items (from an earlier SocialForge version that saved under Claude Code's plugin-data folder), offer `--action adopt-legacy` to copy them across:
 - `brand-config.json` — Core identity, colors, fonts, visual style, logo, hashtags
 - `platform-config.json` — Active platforms, posting times, content mix, cross-posting
 - `approval-chain.json` — Review tiers, escalation rules
@@ -242,7 +244,7 @@ Missing fields trigger a warning with options to continue or fix.
 
 - If user closes or interrupts during multi-step setup: save whatever was collected so far. On next `/socialforge:brand-setup [brand]`, detect the partial profile and ask: "Resume setup from Step {N}? Or start fresh?"
 - Each step saves incrementally — no data is lost on interruption.
-- If brand-config.json write fails: retry once, then save to `${CLAUDE_PLUGIN_DATA}/socialforge/brands/{slug}/brand-config.partial.json` (or the `~/socialforge-workspace/...` fallback) and inform user.
+- If brand-config.json write fails: retry once, then save to `~/socialforge-workspace/brands/{slug}/brand-config.partial.json` and inform user.
 
 ## Switching Brands
 

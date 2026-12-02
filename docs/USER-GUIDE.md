@@ -238,7 +238,7 @@ Anytime, run `/socialforge:brand-setup --update GreenLeaf` to add:
 ### What Gets Created
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/brands/greenleaf-organics/
+~/socialforge-workspace/brands/greenleaf-organics/
   brand-config.json       <- Colors, fonts, visual style, hashtags
   platform-config.json    <- LinkedIn, Instagram, Facebook settings
   approval-chain.json     <- HERO/HUB/HYGIENE review rules
@@ -827,31 +827,31 @@ There is no limit on the number of brands. A typical agency runs 5-15 brands thr
 
 ### Persistent Storage (Survives Sessions)
 
-All SocialForge data lives under the plugin data directory, which persists across sessions on both Claude Code and Cowork.
+All SocialForge data lives in one workspace folder. On Claude Code that is `~/socialforge-workspace/`, which persists across sessions.
 
 | Data | Location | Persists? |
 |------|----------|-----------|
-| Brand configs | `${CLAUDE_PLUGIN_DATA}/socialforge/brands/{slug}/` | Yes |
-| Asset indexes | `${CLAUDE_PLUGIN_DATA}/socialforge/brands/{slug}/asset-index.json` | Yes |
-| Monthly output | `${CLAUDE_PLUGIN_DATA}/socialforge/output/{slug}/{month}/` | Yes |
-| Prompt logs | `${CLAUDE_PLUGIN_DATA}/socialforge/shared/prompt-logs/` | Yes |
-| Cost tracking | `${CLAUDE_PLUGIN_DATA}/socialforge/shared/cost-tracker.json` | Yes |
+| Brand configs | `~/socialforge-workspace/brands/{slug}/` | Yes |
+| Asset indexes | `~/socialforge-workspace/brands/{slug}/asset-index.json` | Yes |
+| Monthly output | `~/socialforge-workspace/output/{slug}/{month}/` | Yes |
+| Prompt logs | `~/socialforge-workspace/shared/prompt-logs/` | Yes |
+| Cost tracking | `~/socialforge-workspace/shared/cost-tracker.json` | Yes |
 
-The `${CLAUDE_PLUGIN_DATA}` variable resolves automatically on both platforms. You never need to know the absolute path.
+Why not Claude Code's plugin data folder? Claude Code fills `${CLAUDE_PLUGIN_DATA}` into the plugin's instructions but does not hand it to the commands Claude runs, so SocialForge's scripts can't see it. It also protects that folder and asks before every save there. A host that does pass `CLAUDE_PLUGIN_DATA` to commands gets `$CLAUDE_PLUGIN_DATA/socialforge/` instead. `/socialforge:status` shows the folder in use. If an earlier SocialForge version saved a brand under the plugin data folder, `/socialforge:status` lists it and offers to copy it across. The copy overwrites nothing.
 
 ### Asset Images (External)
 
 Your actual photos stay where they are — SocialForge only stores metadata:
 - **Google Drive** — Claude reads via platform integration (Cowork) or local download (Claude Code). Photos remain in Drive.
 - **Cloudinary** — Professional DAM, connected via HTTP MCP. Assets accessed by URL.
-- **Local folder** — Works in Claude Code (persistent). In Cowork, local files are session-only unless stored in the plugin data directory.
+- **Local folder** — Works in Claude Code (persistent). In Cowork, local files are session-only: the VM's filesystem resets at session end.
 
 ### Generated Images
 
 AI-generated visuals are stored in the monthly output directory:
 
 ```
-${CLAUDE_PLUGIN_DATA}/socialforge/output/greenleaf-organics/2026-04/
+~/socialforge-workspace/output/greenleaf-organics/2026-04/
   posts/
     P01/
       source-asset.jpg        <- Original brand photo (copy)
@@ -1023,8 +1023,8 @@ Most connectors activate through the Connectors panel in Claude's settings. For 
 
 ### Posts Not Persisting Across Sessions
 
-**Cause:** Data may have been written to a temporary directory instead of the plugin data directory.
-**Fix:** Verify the plugin is installed (not just loaded from local path). Installed plugins use `${CLAUDE_PLUGIN_DATA}` which persists. Run `/socialforge:status` to confirm the storage path shown is under the plugin data directory.
+**Cause:** Data may have been written somewhere other than the workspace folder. Before this release, SocialForge's instructions saved brands and months in Claude Code's plugin data folder, where its scripts never look.
+**Fix:** Run `/socialforge:status`. It shows the workspace folder in use (`~/socialforge-workspace/` on Claude Code) and lists anything an earlier version left in the plugin data folder, with an offer to copy it across. The copy overwrites nothing.
 
 ---
 
@@ -1040,7 +1040,7 @@ A: Yes. Upload your pre-made image and it bypasses all generation — just gets 
 A: Partially. Brand setup, calendar parsing, asset matching, copy adaptation, compliance checking, and carousel rendering all work offline. Image generation requires an API connection (Gemini, fal.ai, or Replicate).
 
 **Q: Can multiple people work on the same brand?**
-A: Yes. Brand configs persist in the shared plugin data directory. Multiple team members can work on different months or handle different tiers of the same month simultaneously.
+A: Yes, when the team shares one workspace folder (for example a synced `~/socialforge-workspace/`). Multiple team members can work on different months or handle different tiers of the same month simultaneously.
 
 **Q: What calendar formats are supported?**
 A: DOCX (Word tables), XLSX (Excel rows with column headers), Notion databases (via Notion MCP connector), and structured text/markdown.

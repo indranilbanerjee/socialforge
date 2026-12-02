@@ -25,6 +25,7 @@ Transform a single caption brief into platform-optimized copy for each target pl
 5. Apply brand hashtags (always_include + campaign-specific)
 6. Run compliance check — flag banned phrases, add required disclaimers
 7. Handle bilingual posts if brand.languages.bilingual_posts is true
+8. Save each variant with `adapt_copy.py --save production/copy/post-{id}-{platform}-copy.txt` on its final run: it writes the one layout the gallery and the person posting read (the post, then `First comment:` and the comment on Instagram). Never write or edit the copy file by hand
 
 ## Rules
 - Never exceed platform character limits: run `adapt_copy.py` and read `within_limit` (X is counted by weight, so its `char_count` is not the text length)
@@ -45,7 +46,7 @@ Same rule for soft-adverb feeling tags: at most one of honestly / genuinely / tr
 This is a writing rule, not a scan. SocialForge deliberately ships no AI-tell scanner: caption-length copy has no document structure to measure, and per-1000-word metrics are noise at 280 characters. The judgment belongs here, at the point the caption is written.
 
 ## Scripts Used
-- `adapt_copy.py` — Platform-specific copy fitting: limits (X counted by weight), CTA mechanism, hashtag caps with `hashtags_dropped`; `--sources` prints where each limit came from
+- `adapt_copy.py` — Platform-specific copy fitting: limits (X counted by weight), CTA mechanism, hashtag caps with `hashtags_dropped`; `--sources` prints where each limit came from; `--save` writes the copy file
 - `compliance_check.py` — Banned phrase detection and missing-disclaimer detection (it reports what is missing and suggests the text; it inserts nothing)
 
 ## Timeout & Fallback

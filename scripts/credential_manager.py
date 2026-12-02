@@ -2,7 +2,7 @@
 """
 credential_manager.py - Manage API credentials for SocialForge.
 
-What it keeps (1.31.0), in `credentials.json` in the plugin data folder:
+What it keeps (1.31.0), in `credentials.json` in the workspace folder (~/socialforge-workspace on Claude Code):
   * Vertex AI: the PATH of your service-account JSON file, its project id and account email. The key file stays
     where you keep it; nothing is copied. (Before 1.31.0 setup copied it to `gcp-credentials.json`; an old copy is
     left alone, not used, and reported until you delete it.)

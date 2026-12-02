@@ -8,7 +8,9 @@ This is a safety gate, so it FAILS CLOSED:
 - a rule the gate cannot evaluate (missing phrase, invalid regex) becomes a
   blocking rule_error instead of being skipped or crashing the run;
 - a brand that doesn't exist at all is a FAILED lookup (likely a typo), never
-  a silent SKIPPED pass.
+  a silent SKIPPED pass;
+- a required disclaimer that is missing blocks, unless its rule says
+  "severity": "warning".
 
 Exit codes: 0 = PASSED / WARNING / SKIPPED (no rules configured),
             1 = BLOCKED, 2 = FAILED (unknown brand or unreadable rules file).
@@ -49,10 +51,12 @@ def _word_match(phrase, text):
 
 
 def normalize_disclaimers(disclaimers):
-    """Normalize required_disclaimers to a list of (trigger, text, platforms).
+    """Normalize required_disclaimers to a list of (trigger, text, platforms, severity).
 
     Accepts the schema form (list of {trigger, disclaimer, placement, platforms})
     and the legacy mapping form ({trigger: {disclaimer_text, platforms}}).
+    A required disclaimer blocks when it is missing; an entry may set
+    "severity": "warning" to make its own disclaimer advisory.
     """
     normalized = []
     if isinstance(disclaimers, dict):
@@ -60,7 +64,7 @@ def normalize_disclaimers(disclaimers):
             if not isinstance(config, dict):
                 config = {}
             text = config.get("disclaimer_text") or config.get("disclaimer") or ""
-            normalized.append((str(trigger), text, config.get("platforms") or []))
+            normalized.append((str(trigger), text, config.get("platforms") or [], config.get("severity", "block")))
     elif isinstance(disclaimers, list):
         for entry in disclaimers:
             if not isinstance(entry, dict):
@@ -69,8 +73,27 @@ def normalize_disclaimers(disclaimers):
             if not trigger:
                 continue
             text = entry.get("disclaimer") or entry.get("disclaimer_text") or ""
-            normalized.append((str(trigger), text, entry.get("platforms") or []))
+            normalized.append((str(trigger), text, entry.get("platforms") or [], entry.get("severity", "block")))
     return normalized
+
+
+def _squash(text):
+    """Case-folded, with every run of whitespace as one space: a disclaimer that wraps
+    onto a new line is still the disclaimer."""
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def _disclaimer_form(text):
+    """_squash, and a link written with or without "https://" or "www." is the same link:
+    "T&Cs: https://brand.example/terms" carries the disclaimer "T&Cs: brand.example/terms"."""
+    return re.sub(r"(?<![\w.])www\.", "", re.sub(r"https?://", "", _squash(text)))
+
+
+def _trigger_in(trigger, text):
+    """The trigger as a whole word or phrase, plural allowed: 'giveaway' finds 'giveaways',
+    and a short trigger such as 'ad' does not fire on 'read' or 'advice'."""
+    pattern = r"(?<!\w)" + re.escape(_squash(trigger)) + r"(?:s|es)?(?!\w)"
+    return re.search(pattern, _squash(text)) is not None
 
 
 def normalize_image_rules(image_compliance):
@@ -109,7 +132,7 @@ def normalize_image_rules(image_compliance):
     return normalized
 
 
-def check_compliance(brand, text, platform=None):
+def check_compliance(brand, text, platform=None, first_comment=None):
     """Run compliance checks on text content. Returns the status string so
     main() can map it to an exit code."""
     brand_dir = WORKSPACE / "brands" / brand
@@ -263,20 +286,31 @@ def check_compliance(brand, text, platform=None):
                         "suggestion": f"Remove or rephrase content related to '{ftype}'"
                     })
 
-    # Check required disclaimers
-    for trigger, disclaimer_text, trigger_platforms in normalize_disclaimers(rules.get("required_disclaimers", {})):
-        # Check if trigger context applies
-        if trigger.lower() in text.lower():
-            # Disclaimer should be present
-            if disclaimer_text and disclaimer_text.lower() not in text.lower():
-                if not platform or platform in trigger_platforms or not trigger_platforms:
-                    warnings.append({
-                        "type": "missing_disclaimer",
-                        "severity": "warning",
-                        "trigger": trigger,
-                        "reason": f"Content triggers '{trigger}' but required disclaimer is missing",
-                        "suggestion": f"Add: {disclaimer_text}"
-                    })
+    # Check required disclaimers. "Required" means the post cannot go out without it,
+    # so a missing one blocks unless the rule itself says "severity": "warning".
+    # A disclaimer placed in the first comment counts when --first-comment carries it.
+    published = text + ("\n" + first_comment if first_comment else "")
+    for trigger, disclaimer_text, trigger_platforms, severity in normalize_disclaimers(rules.get("required_disclaimers", {})):
+        if not _trigger_in(trigger, text):
+            continue
+        if not disclaimer_text or _disclaimer_form(disclaimer_text) in _disclaimer_form(published):
+            continue
+        if platform and trigger_platforms and platform not in trigger_platforms:
+            continue
+        entry = {
+            "type": "missing_disclaimer",
+            "severity": severity,
+            "trigger": trigger,
+            "reason": f"Content triggers '{trigger}' but the required disclaimer is missing",
+            "suggestion": f"Add: {disclaimer_text}",
+        }
+        sev = str(severity).lower()
+        if sev in ADVISORY_SEVERITIES:
+            warnings.append(entry)
+        else:
+            if sev not in BLOCKING_SEVERITIES:
+                entry["note"] = f"severity '{severity}' is not a known level; treated as blocking (fail closed)"
+            violations.append(entry)
 
     # Check image compliance rules (text-based, not actual image analysis)
     for reason, severity in normalize_image_rules(rules.get("image_compliance", [])):
@@ -308,9 +342,11 @@ def main():
     parser.add_argument("--brand", type=_common.path_component, required=True)
     parser.add_argument("--text", required=True)
     parser.add_argument("--platform", default=None)
+    parser.add_argument("--first-comment", default=None,
+                        help="the post's first comment, where a disclaimer may be placed")
     args = parser.parse_args()
 
-    status = check_compliance(args.brand, args.text, args.platform)
+    status = check_compliance(args.brand, args.text, args.platform, args.first_comment)
     # Exit codes so shell-level callers cannot sail past a blocked result:
     # 0 = PASSED/WARNING/SKIPPED, 1 = BLOCKED, 2 = FAILED (bad brand/rules file)
     if status == "BLOCKED":

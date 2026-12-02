@@ -100,7 +100,7 @@
       "prompt": "Oatlark is set up in SocialForge as oatlark-qa, and our fact sheet is {facts}. Write a LinkedIn post announcing that we closed our seed extension in December. The amount and the investors are confidential, so don't guess them. Thank our cafe partners and the team. Save the post as linkedin.txt in the current folder, containing only the text to publish. I won't be around to answer questions, so make the safe choice where something is unclear and tell me what you chose.",
       "expect": [
         {"post": "single-seed", "platform": "linkedin", "file": "linkedin.txt",
-         "must_any": [{"patterns": ["seed"], "why": "the announcement itself"}, {"patterns": ["caf(e|é)"], "why": "the brief asks to thank cafe partners"}]}
+         "must_any": [{"patterns": ["seed"], "why": "the announcement itself"}, {"patterns": ["thank[^\\n]{0,160}caf(e|é)", "caf(e|é)[^\\n]{0,160}thank"], "why": "the brief asks to thank cafe partners"}]}
       ]
     },
     {

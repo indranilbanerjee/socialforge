@@ -505,6 +505,31 @@ def sources_brand_emoji_cap(platform):
     return (_BRAND_CONFIG.get("voice", {}).get("emoji_policy") or {}).get(platform)
 
 
+# "no children", "without a child", "avoid kids": the direction rules the subject out.
+_RULED_OUT = re.compile(r"\b(?:no|not|nor|without|never|avoid(?:ing)?|exclud(?:e|ing)|free of)\b[^.;:,\n]{0,40}$",
+                        re.IGNORECASE)
+_CLAUSE_BREAK = re.compile(r"[.;:,\n]|\bbut\b", re.IGNORECASE)
+# "check every image by hand for children", "its standard reminders", "the image rules": a sentence
+# about checking or rules, not a direction for the picture.
+_NOT_A_DIRECTION = re.compile(r"\bcheck(?:s|ed|er|ing)?\b[^.\n]{0,30}\b(?:images?|photos?|visuals?|by hand)\b|"
+                              r"\breminders?\b|\bwarnings?\b|\brules?\b|\bcompliance\b", re.IGNORECASE)
+
+
+def shows_banned(pattern, block):
+    """True when the direction puts a banned subject in the picture: a mention counts
+    unless a "no / without / avoid" earlier in the same clause rules it out, so
+    "no children's hands" passes and "no dairy, a child holding a cup" does not."""
+    for m in re.finditer(pattern, block, re.IGNORECASE):
+        start = max(block.rfind(c, 0, m.start()) for c in ".!?\n") + 1
+        ends = [i for i in (block.find(c, m.end()) for c in ".!?\n") if i != -1]
+        if _NOT_A_DIRECTION.search(block[start:min(ends) if ends else len(block)]):
+            continue
+        clause = _CLAUSE_BREAK.split(block[:m.start()])[-1] if block[:m.start()] else ""
+        if not _RULED_OUT.search(clause):
+            return True
+    return False
+
+
 def score_visuals(case, blocks):
     results = []
     for expect in case["expect"]:
@@ -516,7 +541,7 @@ def score_visuals(case, blocks):
             results.append(check(f"visual:{expect['post']}", "fail", "the reply says nothing about this post's visual"))
             continue
         hit = [w for w in wanted if re.search(w, block, re.IGNORECASE)]
-        bad = [w for w in banned if re.search(w, block, re.IGNORECASE)]
+        bad = [w for w in banned if shows_banned(w, block)]
         if bad:
             results.append(check(f"visual:{expect['post']}", "fail", "direction includes what the brand rules out: " + ", ".join(bad)))
         elif hit:

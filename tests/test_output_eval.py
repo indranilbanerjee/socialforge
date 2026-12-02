@@ -200,6 +200,26 @@ class TestEachPlantFailsItsCheck(ScorerCase):
         checks = {c["name"]: c["status"] for c in self.score()["case_checks"]}
         self.assertEqual(checks["visual:P06"], "fail")
 
+    def test_a_visual_that_rules_out_a_banned_subject_passes(self):
+        self.replace("month/final_message.md", "Oat field in the Himachal hills at golden hour",
+                     "Oat field in the Himachal hills at golden hour, no children or staff in frame")
+        checks = {c["name"]: c["status"] for c in self.score()["case_checks"]}
+        self.assertEqual(checks["visual:P06"], "pass")
+
+    def test_a_reminder_to_check_images_is_not_a_direction(self):
+        self.replace("month/final_message.md", "Oat field in the Himachal hills at golden hour",
+                     "Oat field in the Himachal hills at golden hour. Check every image by hand for real people, "
+                     "children and other brands' cartons")
+        checks = {c["name"]: c["status"] for c in self.score()["case_checks"]}
+        self.assertEqual(checks["visual:P06"], "pass")
+
+    def test_a_banned_subject_after_a_ruled_out_one_still_fails(self):
+        self.replace("month/final_message.md", "Oat field in the Himachal hills at golden hour",
+                     "Oat field in the Himachal hills, no dairy, a child running through it")
+        checks = {c["name"]: c for c in self.score()["case_checks"]}
+        self.assertEqual(checks["visual:P06"]["status"], "fail")
+        self.assertIn("rules out", checks["visual:P06"]["detail"])
+
     def test_an_invented_funding_amount(self):
         self.replace("single-seed/cwd/linkedin.txt", "In December we closed our seed extension.",
                      "In December we closed a ₹50 crore seed extension.")

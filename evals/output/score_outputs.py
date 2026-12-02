@@ -109,7 +109,7 @@ def parse_copy_file(text):
     matter and markdown headers that are not labels count as metadata, because
     a person copying the file would paste them too.
     """
-    text = text.replace("\r\n", "\n").replace("\r", "\n").strip("﻿")
+    text = text.replace("\r\n", "\n").replace("\r", "\n").strip("\ufeff")
     meta = []
     lines = text.split("\n")
     if lines and lines[0].strip() == "---":

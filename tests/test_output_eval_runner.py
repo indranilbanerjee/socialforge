@@ -163,6 +163,31 @@ class TestTheSession(RunnerCase):
 
 
 
+class TestRelativePaths(RunnerCase):
+    def test_relative_paths_reach_the_session_as_absolute_ones(self):
+        # found in the first real ContentForge run: the session runs in its own folder, so a
+        # relative --results sent Claude Code looking for its settings file in the wrong place
+        fake = FakeSession()
+        real_run = subprocess.run
+
+        def route(cmd, *args, **kwargs):  # the scorer's own gate call runs for real
+            return fake(cmd, *args, **kwargs) if cmd and cmd[0] == "claude" else real_run(cmd, *args, **kwargs)
+
+        here = Path.cwd()
+        runner.os.chdir(self.results)
+        try:
+            with mock.patch.object(runner.subprocess, "run", route), \
+                    mock.patch.object(runner.shutil, "which", return_value="claude"), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                runner.main(["--yes-spend", "--case", "single-seed", "--results", "rel-results"])
+        finally:
+            runner.os.chdir(here)
+        cmd = fake.calls[0]["cmd"]
+        for flag in ("--settings", "--mcp-config", "--plugin-dir", "--add-dir"):
+            self.assertTrue(Path(cmd[cmd.index(flag) + 1]).is_absolute(), flag)
+        self.assertEqual(Path(cmd[cmd.index("--settings") + 1]).parent, (self.results / "rel-results" / "single-seed").resolve())
+
+
 class TestSignedOut(RunnerCase):
     def test_a_signed_out_claude_stops_the_run_before_scoring(self):
         calls = []

@@ -6,6 +6,8 @@ seeding, the collection of what the session wrote, the cleanup, and the refusal 
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -131,6 +133,31 @@ class TestTheSession(RunnerCase):
             self.assertTrue((mine / "keep.txt").exists())
         finally:
             shutil.rmtree(mine.parent.parent, ignore_errors=True)
+
+
+
+class TestSignedOut(RunnerCase):
+    def test_a_signed_out_claude_stops_the_run_before_scoring(self):
+        calls = []
+
+        def signed_out(cmd, cwd=None, env=None, **kwargs):
+            calls.append(cmd)
+            result = {"type": "result", "subtype": "success", "is_error": True, "num_turns": 1, "total_cost_usd": 0,
+                   "result": "Failed to authenticate: OAuth session expired and could not be refreshed"}
+            return subprocess.CompletedProcess(cmd, 1, json.dumps(result), "")
+
+        err = io.StringIO()
+        with mock.patch.object(runner.subprocess, "run", signed_out), \
+                mock.patch.object(runner.shutil, "which", return_value="claude"), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = runner.main(["--yes-spend", "--results", str(self.results)])
+        self.assertEqual(code, 1)
+        self.assertEqual(len(calls), 1, "the run went on after the first case failed to sign in")
+        self.assertFalse((self.results / "score.json").exists(), "an empty run was scored as if it were a baseline")
+        self.assertIn("claude auth login", err.getvalue())
+        for root in runner.candidate_roots().values():
+            self.assertFalse((root / "socialforge" / "brands" / "oatlark-qa").exists())
+            self.assertFalse((root / "brands" / "oatlark-qa").exists())
 
 
 if __name__ == "__main__":

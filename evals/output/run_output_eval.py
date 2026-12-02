@@ -94,10 +94,13 @@ def denials_of(out):
     return found
 
 
-def session_env(data_root):
+def session_env(data_root, plugin_root=None):
     env = {k: v for k, v in os.environ.items() if k in KEEP_KEYS or not KEY_LIKE.search(k)}
     env["CLAUDE_PLUGIN_DATA"] = str(data_root)
     env["PYTHONIOENCODING"] = "utf-8"
+    # "${CLAUDE_PLUGIN_ROOT}/scripts/..." must reach the copy under test, not the installed plugin
+    if plugin_root is not None:
+        env["CLAUDE_PLUGIN_ROOT"] = str(plugin_root)
     return env
 
 
@@ -193,7 +196,7 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
         started = datetime.datetime.now(datetime.timezone.utc)
         proc = subprocess.run(
             claude_command(prompt, plugin_root, case, cap, model, settings, mcp, add_dirs=created),
-            cwd=cwd, env=session_env(data_root), capture_output=True, text=True,
+            cwd=cwd, env=session_env(data_root, plugin_root), capture_output=True, text=True,
             encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=timeout,
         )
         meta.update({"started_at": started.isoformat(timespec="seconds"),

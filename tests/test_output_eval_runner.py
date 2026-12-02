@@ -100,6 +100,14 @@ class TestTheSession(RunnerCase):
         self.assertNotIn("FAL_KEY", call["env"])
         self.assertEqual(call["env"]["ANTHROPIC_API_KEY"], "keep", "Claude Code's own sign-in must survive")
 
+    def test_the_session_uses_the_copy_under_test(self):
+        # a "${CLAUDE_PLUGIN_ROOT}/scripts/..." command must run this copy's scripts, not the installed plugin's
+        fake = FakeSession()
+        with mock.patch.dict(runner.os.environ, {"CLAUDE_PLUGIN_ROOT": str(self.results / "installed")}), \
+                mock.patch.object(runner.subprocess, "run", fake), mock.patch.object(runner.shutil, "which", return_value="claude"):
+            runner.run_case(self.case("single-seed"), self.cases, ROOT, self.results, 1.5, None, 60)
+        self.assertEqual(fake.calls[0]["env"]["CLAUDE_PLUGIN_ROOT"], str(ROOT))
+
     def test_outputs_are_collected_and_seeded_folders_removed(self):
         fake = FakeSession()
         with mock.patch.object(runner.subprocess, "run", fake), mock.patch.object(runner.shutil, "which", return_value="claude"):

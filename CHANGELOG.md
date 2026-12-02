@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [1.33.0] - 2026-12-02
+
+Upgrading: a post missing a required disclaimer is now blocked; give the brand's rule a warning-level `"severity"` (for example `"warning"`) to keep the old warning. Brands and months left in the old plugin data folder are listed by `status_manager.py --action session-init`, and `/socialforge:status` offers to copy them into `~/socialforge-workspace/`; nothing is overwritten or deleted.
 
 ### A missing required disclaimer blocks the post
 

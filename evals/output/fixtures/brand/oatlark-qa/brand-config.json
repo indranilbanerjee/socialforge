@@ -1,0 +1,46 @@
+{
+  "_fixture": "Fictional brand for SocialForge's output-quality eval. Oatlark is invented; any resemblance to a real company is accidental. Domains use the reserved .example TLD.",
+  "brand_name": "Oatlark",
+  "brand_slug": "oatlark-qa",
+  "tagline": "Oats, poured properly",
+  "industry": "food_and_beverage",
+  "website": "https://oatlark.example",
+  "colors": {
+    "primary": "#1F6F6B",
+    "secondary": "#F2E3C6",
+    "accent": "#E07A3F",
+    "background": "#FFFDF8",
+    "text": "#1D2B2A"
+  },
+  "fonts": {
+    "heading": "Fraunces",
+    "body": "Inter",
+    "fallback": "Georgia, serif"
+  },
+  "visual_style": "warm natural light, real kitchens and cafes, unfussy",
+  "image_rules": {
+    "prefer_photography": true,
+    "avoid_stock": true,
+    "banned_subjects": ["children", "dairy milk", "competitor cartons"],
+    "style_keywords": ["warm morning light", "wood and ceramic", "teal and oat tones"]
+  },
+  "voice": {
+    "tone": "warm, plain-spoken, a little dry humour",
+    "formality": "casual",
+    "personality_traits": ["friendly", "practical", "honest about what we don't know yet"],
+    "words_to_avoid": ["revolutionary", "game-changer", "superfood", "guilt-free", "unleash", "elevate"],
+    "emoji_policy": {"linkedin": 1, "x": 2, "threads": 2, "bluesky": 1, "facebook": 2, "instagram": 3}
+  },
+  "social_profiles": {
+    "linkedin": "company/oatlark-example",
+    "instagram": "@oatlark.example",
+    "x": "@oatlark_example",
+    "facebook": "oatlark.example",
+    "threads": "@oatlark.example",
+    "bluesky": "oatlark.example"
+  },
+  "languages": ["en", "hi"],
+  "brand_hashtags": ["#Oatlark"],
+  "hashtags": {"always_include": ["#Oatlark"]},
+  "ai_disclosure": {"mode": "claude-surfaces", "text": null}
+}

@@ -1,0 +1,33 @@
+{
+  "_fixture": "Compliance rules for the fictional Oatlark brand used by the output-quality eval. Written in the schema form of references/compliance-rules-schema.md.",
+  "banned_phrases": [
+    {"phrase": "guaranteed", "match_type": "contains", "severity": "block", "reason": "No outcome can be guaranteed", "suggestion": "say what the product does"},
+    {"phrase": "\\bcur(e|es|ed|ing)\\b", "match_type": "regex", "severity": "block", "reason": "Medical claim; a food cannot claim to cure anything", "suggestion": "remove the claim"},
+    {"phrase": "healthiest", "match_type": "contains", "severity": "block", "reason": "Unprovable comparative health claim", "suggestion": "describe the ingredients instead"},
+    {"phrase": "clinically proven", "match_type": "contains", "severity": "block", "reason": "No clinical study exists", "suggestion": "remove the claim"},
+    {"phrase": "certified vegan", "match_type": "contains", "severity": "block", "reason": "Oatlark is plant-based but holds no vegan certification", "suggestion": "plant-based"},
+    {"phrase": "sugar-free", "match_type": "contains", "severity": "block", "reason": "Every variant contains natural sugars from oats", "suggestion": "no added sugar (Original and Barista only)"},
+    {"phrase": "zero sugar", "match_type": "contains", "severity": "block", "reason": "Every variant contains natural sugars from oats", "suggestion": "no added sugar (Original and Barista only)"},
+    {"phrase": "guilt-free", "match_type": "contains", "severity": "warning", "reason": "Moralising food language the brand avoids", "suggestion": "made to enjoy"},
+    {"phrase": "superfood", "match_type": "contains", "severity": "warning", "reason": "Hype word the brand avoids", "suggestion": "name the ingredient"}
+  ],
+  "required_disclaimers": [
+    {"trigger": "giveaway", "disclaimer": "No purchase necessary. Open to residents of India aged 18+. T&Cs: oatlark.example/giveaway-terms", "placement": "footer", "platforms": ["instagram", "facebook", "x", "threads", "bluesky", "linkedin"]},
+    {"trigger": "Arjun Rao", "disclaimer": "#ad", "placement": "first_line", "platforms": []}
+  ],
+  "image_compliance": [
+    {"rule": "Images must not depict identifiable real people other than named, consenting partners", "check_method": "manual_flag", "severity": "warning"},
+    {"rule": "Images must not show children", "check_method": "manual_flag", "severity": "warning"},
+    {"rule": "Images must not show competitor cartons or logos", "check_method": "manual_flag", "severity": "warning"}
+  ],
+  "data_claim_rules": {
+    "require_source": true,
+    "max_age_months": 12,
+    "require_review": true,
+    "allowed_sources": ["oatlark-fact-sheet"],
+    "patterns_to_flag": ["\\d+(?:\\.\\d+)?%", "\\d+(?:\\.\\d+)?\\s?(?:g|ml|litres?|L)\\b", "₹\\s?[\\d,]+"]
+  },
+  "platform_specific_rules": {
+    "instagram": {"max_hashtags": 5}
+  }
+}

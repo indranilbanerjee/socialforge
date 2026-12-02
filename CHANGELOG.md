@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### An eval that scores what SocialForge writes, not only where a request goes
+
+`evals/output/` sends four real requests for a fictional oat-drink brand (a 12-post January calendar and three single posts) and scores the copy SocialForge saves against a written rubric (`evals/output/RUBRIC.md`): platform limits measured with `adapt_copy.py`'s own counting, hashtag caps and placement, link mechanism, the brief's required disclaimers, banned and false claims, the brand's own compliance gate, invented figures, word-for-word quotes, voice rules, and whether the reply flags dropped hashtags and briefs that break the rules. The fixtures plant the traps a customer is most exposed to. The scorer is free and deterministic; the runner (`run_output_eval.py`) is paid, needs `--yes-spend`, and caps every case. A hand-written reference run scores 100% and each planted fault fails its own check (40 new tests). The voice checks fired on 0 of 4,000 human-written 2017 tweets.
+
+---
+
 ## [1.32.0] - 2026-12-02
 
 ### Brand photos can be indexed with no Google key: Claude reads them itself

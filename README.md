@@ -9,7 +9,7 @@ Open-source agency-grade social media production engine — **21 skills · 18 co
 [![Version](https://img.shields.io/badge/version-1.32.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/socialforge?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/socialforge/stargazers)
-[![Tests](https://img.shields.io/badge/tests-851%2F851%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-891%2F891%20passing-brightgreen.svg)](tests/)
 [![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1320)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](references/c2pa-production-cert.md)
 
@@ -307,6 +307,7 @@ Older releases are in [CHANGELOG.md](CHANGELOG.md).
 - **[Admin Setup](docs/ADMIN-SETUP.md)** — Cloud accounts and credentials, click by click: Google Cloud (Vertex AI), WaveSpeed, HiggsField
 - **[Connectors](CONNECTORS.md)** — All 12 MCP connectors + storage architecture
 - **[Testing Guide](TESTING-GUIDE.md)** — Full test plan with checklists
+- **[Output-quality eval](evals/output/README.md)** - Real requests for a fictional brand, a written rubric for the copy SocialForge writes, and a scorer that checks limits, compliance, invented figures and voice
 - **[X/Twitter Research Intake](references/x-twitter-research-intake.md)** - Optional, vendor-neutral evidence workflow for reactive posts and X copy — uses the harness's own web tools, any research tool the user has connected, or pasted threads
 - **[Contributing](CONTRIBUTING.md)** — How to contribute to SocialForge
 - **[Troubleshooting](references/troubleshooting.md)** — Common issues and fixes

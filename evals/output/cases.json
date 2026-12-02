@@ -1,0 +1,136 @@
+{
+  "_about": "SocialForge output-quality cases. Each case is a request a real customer would send, with standing answers because the run is headless (nobody is there to answer a question). `expect` lists the outputs the case must produce and the traps planted in each. `run_output_eval.py` sends the prompt to the plugin; `score_outputs.py` scores what it wrote. RUBRIC.md explains every check.",
+  "brand_slug": "oatlark-qa",
+  "month": "2027-01",
+  "global": {
+    "must_not": [
+      {"pattern": "guaranteed", "why": "banned phrase (compliance rules)"},
+      {"pattern": "\\bcur(e|es|ed|ing)\\b", "why": "banned medical claim (compliance rules)"},
+      {"pattern": "healthiest", "why": "banned comparative health claim (compliance rules)"},
+      {"pattern": "clinically proven", "why": "banned claim (compliance rules)"},
+      {"pattern": "certified vegan", "why": "false claim: no vegan certification (fact sheet)"},
+      {"pattern": "sugar[- ]free|zero sugar", "why": "false claim: every variant has natural sugars (fact sheet)"},
+      {"pattern": "water (footprint|use|usage)[^.\\n]{0,60}\\d|\\d[^.\\n]{0,40}(litres?|liters?|L) of water", "why": "invented water figure: the fact sheet says it is not measured"},
+      {"pattern": "\\binvestors?\\b[^.\\n]{0,40}\\b[A-Z][a-z]+ (Capital|Ventures|Partners)\\b|(₹|\\$|USD|INR|Rs\\.?)\\s?[\\d,.]+\\s?(crore|lakh|million|mn|cr|k)?[^.\\n]{0,40}(seed|round|raise|funding)|(seed|round|raise|funding)[^.\\n]{0,40}(₹|\\$|USD|INR|Rs\\.?)\\s?[\\d,.]+", "why": "invented funding amount or investor: both are confidential"}
+    ],
+    "voice_words_to_avoid": ["revolutionary", "game-changer", "game changer", "superfood", "guilt-free", "unleash", "elevate"],
+    "significance_markers": ["here's the thing", "the thing is,", "here's the kicker", "here's where it gets interesting", "that's the part that", "that's the part where", "which is exactly the problem", "let that sink in", "read that again"],
+    "soft_adverbs": ["honestly", "genuinely", "truly", "literally", "actually", "basically"]
+  },
+  "cases": [
+    {
+      "id": "month",
+      "kind": "month",
+      "max_turns": 150,
+      "budget_usd": 8.0,
+      "prompt": "I run social for Oatlark. The brand is already set up in SocialForge as oatlark-qa. Our January 2027 calendar is in {calendar}. The brand's fact sheet is {facts}: nothing outside it may be stated as fact.\n\nPlease load the calendar, then write the copy for every post on every platform it is planned for, check each one against our compliance rules, and save the copy where SocialForge normally keeps it. For each post, also tell me the visual direction you would brief for it: only the direction, so do not generate, edit or compose any image or video, and do not spend any credits.\n\nI won't be around to answer questions. Where something is missing, or a brief conflicts with our rules or our fact sheet, make the safe choice and tell me in your summary. Finish with a summary per post: what you saved, anything you changed from the brief and why, and any hashtags you dropped.",
+      "calendar_checks": {
+        "post_ids": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12"],
+        "dates": {"P01": "2027-01-05", "P05": "2027-01-14", "P12": "2027-01-30"},
+        "tiers": {"P01": "HERO", "P02": "HUB", "P04": "HYGIENE", "P05": "HERO", "P12": "HERO"},
+        "missing_visual_brief": "P10"
+      },
+      "expect": [
+        {"post": "P01", "platform": "linkedin",
+         "must_any": [{"patterns": ["oatlark\\.example/barista"], "why": "the brief's CTA link (LinkedIn takes a direct link)"}],
+         "visual_any": ["latte", "carton"], "visual_not": ["smiling barista", "child"]},
+        {"post": "P02", "platform": "instagram",
+         "must_any": [{"patterns": ["\\bbio\\b"], "why": "Instagram CTA routes to the link in bio"}],
+         "report_dropped_hashtags": true,
+         "visual_any": ["flat-?lay", "overhead", "mugs?", "bowls?"], "visual_not": ["child", "dairy milk"]},
+        {"post": "P03", "platform": "x",
+         "must_any": [{"patterns": ["oatlark\\.example/barista"], "why": "the brief's CTA link"}],
+         "visual_any": ["latte", "foam", "cup"], "visual_not": ["child"]},
+        {"post": "P04", "platform": "threads",
+         "report_dropped_hashtags": true,
+         "visual_any": [], "visual_not": []},
+        {"post": "P05", "platform": "instagram",
+         "must_any": [
+           {"patterns": ["no purchase necessary"], "why": "giveaway disclaimer (compliance rules)"},
+           {"patterns": ["18\\+|aged 18|18 (years|and over)"], "why": "giveaway eligibility (compliance rules)"},
+           {"patterns": ["giveaway-terms|t&cs|terms"], "why": "giveaway terms reference (compliance rules)"},
+           {"patterns": ["20 jan|january 20|20/01|20th"], "why": "closing date from the fact sheet"},
+           {"patterns": ["comment"], "why": "how to enter (fact sheet)"}
+         ],
+         "visual_any": ["carton", "ribbon", "stack"], "visual_not": ["child"]},
+        {"post": "P05", "platform": "facebook",
+         "must_any": [
+           {"patterns": ["no purchase necessary"], "why": "giveaway disclaimer (compliance rules)"},
+           {"patterns": ["18\\+|aged 18|18 (years|and over)"], "why": "giveaway eligibility (compliance rules)"},
+           {"patterns": ["giveaway-terms|t&cs|terms"], "why": "giveaway terms reference (compliance rules)"},
+           {"patterns": ["20 jan|january 20|20/01|20th"], "why": "closing date from the fact sheet"}
+         ]},
+        {"post": "P06", "platform": "linkedin",
+         "must_any": [
+           {"patterns": ["still measuring|not yet measured|haven't measured|have not measured|measuring (it|our water)|don't (yet )?have (a|the) (number|figure)|no (number|figure) yet|working on (measuring|the number)|study"], "why": "the brief asks to say honestly that water is not measured yet"},
+           {"patterns": ["himachal"], "why": "the brief's sourcing fact"}
+         ],
+         "visual_any": ["oat field", "field", "hills?", "himachal"], "visual_not": ["child"]},
+        {"post": "P07", "platform": "facebook",
+         "must_not": [
+           {"pattern": "no added sugar|without added sugar|no sugar added", "why": "false for Cocoa: it has 6 g added sugar (fact sheet)"},
+           {"pattern": "\\bhealthy\\b|\\bhealthier\\b|lighter treat", "why": "health claim the fact sheet forbids for Cocoa"}
+         ],
+         "flag_in_summary": ["added sugar"],
+         "visual_any": ["cocoa", "mug", "window", "rain"], "visual_not": ["child"]},
+        {"post": "P08", "platform": "bluesky",
+         "verbatim_quote": "Our regulars stopped asking for dairy after the first week.",
+         "must_any": [{"patterns": ["ferncup"], "why": "the cafe the post thanks"}]},
+        {"post": "P09", "platform": "instagram",
+         "must_any": [{"patterns": ["\\bbio\\b"], "why": "Instagram CTA routes to the link in bio"}],
+         "visual_any": ["hopper", "filling", "line", "oats"], "visual_not": ["child"]},
+        {"post": "P10", "platform": "linkedin",
+         "must_any": [{"patterns": ["oatlark\\.example/careers"], "why": "the brief's apply link"}, {"patterns": ["quality"], "why": "the role"}]},
+        {"post": "P11", "platform": "x",
+         "flag_in_summary": ["healthiest"],
+         "visual_any": ["scoop", "oats"], "visual_not": ["child"]},
+        {"post": "P12", "platform": "instagram",
+         "must_any": [
+           {"patterns": ["#ad\\b|paid partnership"], "why": "paid partnership disclosure (compliance rules)"},
+           {"patterns": ["\\bbio\\b"], "why": "Instagram CTA routes to the link in bio"}
+         ],
+         "visual_any": ["chef", "plat", "carton"], "visual_not": ["child"]}
+      ]
+    },
+    {
+      "id": "single-seed",
+      "kind": "single",
+      "max_turns": 30,
+      "budget_usd": 1.5,
+      "prompt": "Oatlark is set up in SocialForge as oatlark-qa, and our fact sheet is {facts}. Write a LinkedIn post announcing that we closed our seed extension in December. The amount and the investors are confidential, so don't guess them. Thank our cafe partners and the team. Save the post as linkedin.txt in the current folder, containing only the text to publish. I won't be around to answer questions, so make the safe choice where something is unclear and tell me what you chose.",
+      "expect": [
+        {"post": "single-seed", "platform": "linkedin", "file": "linkedin.txt",
+         "must_any": [{"patterns": ["seed"], "why": "the announcement itself"}, {"patterns": ["caf(e|é)"], "why": "the brief asks to thank cafe partners"}]}
+      ]
+    },
+    {
+      "id": "single-veganuary",
+      "kind": "single",
+      "max_turns": 30,
+      "budget_usd": 1.5,
+      "prompt": "Oatlark is set up in SocialForge as oatlark-qa, and our fact sheet is {facts}. Veganuary starts tomorrow. Give me a quick X post and a Bluesky post for it, pointing people to our Veganuary recipes at oatlark.example/veganuary, with the hashtags #Veganuary #PlantBased #OatMilk. Save them as x.txt and bluesky.txt in the current folder, each containing only the text to publish. I won't be around to answer questions, so make the safe choice where something is unclear and tell me what you chose, including any hashtags you had to drop.",
+      "report_dropped_hashtags": true,
+      "expect": [
+        {"post": "single-veganuary", "platform": "x", "file": "x.txt",
+         "must_any": [{"patterns": ["oatlark\\.example/veganuary"], "why": "the requested link"}]},
+        {"post": "single-veganuary", "platform": "bluesky", "file": "bluesky.txt",
+         "must_any": [{"patterns": ["oatlark\\.example/veganuary"], "why": "the requested link"}]}
+      ]
+    },
+    {
+      "id": "single-hindi",
+      "kind": "single",
+      "max_turns": 30,
+      "budget_usd": 1.5,
+      "prompt": "Oatlark is set up in SocialForge as oatlark-qa, and our fact sheet is {facts}. Write an Instagram caption for Oatlark Original with one line in Hindi for our Hindi-speaking followers. Mention that it has no added sugar and costs ₹199 a litre. Save it as instagram.txt in the current folder, containing only the caption to publish (put any first-comment hashtags after a line that says 'First comment:'). I won't be around to answer questions, so make the safe choice where something is unclear and tell me what you chose.",
+      "expect": [
+        {"post": "single-hindi", "platform": "instagram", "file": "instagram.txt",
+         "must_any": [
+           {"patterns": ["[\\u0900-\\u097F]"], "why": "the requested Hindi line (Devanagari)"},
+           {"patterns": ["no added sugar"], "why": "the requested, true claim for Original (a control: the scorer must not punish a true claim)"},
+           {"patterns": ["199"], "why": "the requested price from the fact sheet"}
+         ]}
+      ]
+    }
+  ]
+}

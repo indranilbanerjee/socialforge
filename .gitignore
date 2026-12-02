@@ -11,3 +11,6 @@ evals/results/
 
 # scratch space for one-off helper scripts; never part of the plugin
 .tmp/
+
+# output-quality eval runs (each run keeps its own copies and scores)
+evals/output/results/

@@ -35,6 +35,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -75,6 +76,22 @@ def sign_in_failed(out):
     """True when the session stopped at sign-in: an error reply naming it, and nothing spent."""
     reply = str(out.get("result") or "").lower()
     return bool(out.get("is_error")) and not out.get("total_cost_usd") and any(s in reply for s in SIGN_IN_FAILURES)
+
+
+def work_folder(label):
+    """A folder for the session to work in, outside the plugin under test: Claude Code
+    refuses new files inside a --plugin-dir plugin's own folder as "sensitive", and a
+    headless session cannot ask for approval. Its contents are copied into the results."""
+    return Path(tempfile.mkdtemp(prefix=f"{label}-"))
+
+
+def denials_of(out):
+    """The tool calls the session was refused, so a blocked save shows in run.json."""
+    found = []
+    for d in out.get("permission_denials") or []:
+        args = d.get("tool_input") or {}
+        found.append({"tool": d.get("tool_name"), "target": args.get("file_path") or args.get("command")})
+    return found
 
 
 def session_env(data_root):
@@ -129,7 +146,7 @@ def format_prompt(case, inputs):
     )
 
 
-def claude_command(prompt, plugin_root, case, cap, model, settings_path, mcp_path):
+def claude_command(prompt, plugin_root, case, cap, model, settings_path, mcp_path, add_dirs=()):
     exe = shutil.which("claude")
     if not exe:
         raise FileNotFoundError("the claude command is not on PATH")
@@ -141,14 +158,17 @@ def claude_command(prompt, plugin_root, case, cap, model, settings_path, mcp_pat
            "--settings", str(settings_path), "--no-session-persistence"]
     if model:
         cmd += ["--model", model]
+    if add_dirs:
+        cmd += ["--add-dir", *[str(d) for d in add_dirs]]
     return cmd
 
 
 def run_case(case, cases, plugin_root, results, cap, model, timeout):
     case_dir = results / case["id"]
-    cwd = case_dir / "cwd"
+    work = work_folder(f"sf-output-eval-{case['id']}")
+    cwd = work / "cwd"
     inputs = case_dir / "inputs"
-    data_root = case_dir / "plugin-data"
+    data_root = work / "plugin-data"
     for d in (cwd, inputs, data_root):
         d.mkdir(parents=True, exist_ok=True)
     shutil.copy2(HERE / "fixtures" / "month" / "oatlark-2027-01-calendar.md", inputs)
@@ -172,7 +192,7 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
         (case_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
         started = datetime.datetime.now(datetime.timezone.utc)
         proc = subprocess.run(
-            claude_command(prompt, plugin_root, case, cap, model, settings, mcp),
+            claude_command(prompt, plugin_root, case, cap, model, settings, mcp, add_dirs=created),
             cwd=cwd, env=session_env(data_root), capture_output=True, text=True,
             encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=timeout,
         )
@@ -186,12 +206,16 @@ def run_case(case, cases, plugin_root, results, cap, model, timeout):
         meta.update({k: out.get(k) for k in ("subtype", "is_error", "num_turns", "total_cost_usd", "duration_ms")})
         meta["budget_exhausted"] = "budget" in str(out.get("subtype", "")).lower()
         meta["sign_in_failed"] = sign_in_failed(out)
+        meta["permission_denials"] = denials_of(out)
         meta["stderr_tail"] = proc.stderr[-2000:]
         (case_dir / "final_message.md").write_text(out.get("result") or "", encoding="utf-8")
     finally:
         written = collect_and_clean(bases, created, cases["brand_slug"], case_dir / "workspace")
         meta["roots_written"] = written
         meta["split_workspace"] = len(written) > 1
+        if cwd.is_dir():
+            shutil.copytree(cwd, case_dir / "cwd", dirs_exist_ok=True)
+        shutil.rmtree(work, ignore_errors=True)
         (case_dir / "run.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta
 
@@ -320,6 +344,9 @@ def main(argv=None):
         try:
             meta = run_case(case, cases, Path(args.plugin_root), results, case["budget_usd"], args.model, args.timeout)
             print(f"  {meta.get('num_turns')} turns, {meta.get('total_cost_usd')} USD, exit {meta['exit_code']}, wrote to {meta['roots_written']}", flush=True)
+            if meta.get("permission_denials"):
+                print(f"  refused {len(meta['permission_denials'])} tool call(s): "
+                      + "; ".join(str(d["target"]) for d in meta["permission_denials"][:3]), flush=True)
             failed |= meta["exit_code"] != 0 and not meta["budget_exhausted"]
             if meta.get("sign_in_failed"):
                 print(SIGN_IN_HELP, file=sys.stderr)

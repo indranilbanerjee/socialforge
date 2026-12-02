@@ -114,6 +114,33 @@ class TestTheSession(RunnerCase):
             self.assertFalse((root / "output" / "oatlark-qa").exists())
         self.assertEqual((self.results / "month" / "final_message.md").read_text(encoding="utf-8"), "Saved. P01: done.")
 
+    def test_the_session_works_outside_the_plugin_and_is_granted_only_the_seeded_folders(self):
+        plugin = self.results / "plugin"
+        results = plugin / "evals" / "output" / "results"
+        fake = FakeSession()
+        with mock.patch.object(runner.subprocess, "run", fake), mock.patch.object(runner.shutil, "which", return_value="claude"):
+            runner.run_case(self.case("single-seed"), self.cases, plugin, results, 1.5, None, 60)
+        call = fake.calls[0]
+        cwd = Path(call["cwd"]).resolve()
+        self.assertNotIn(plugin.resolve(), [cwd, *cwd.parents], "Claude Code refuses new files inside the plugin's own folder")
+        granted = call["cmd"][call["cmd"].index("--add-dir") + 1:]
+        self.assertTrue(granted)
+        for folder in granted:
+            self.assertEqual(Path(folder).name, "oatlark-qa", folder)
+        self.assertFalse(cwd.exists(), "the session's working folder was not removed")
+        self.assertTrue((results / "single-seed" / "cwd" / "linkedin.txt").is_file(), "the session's files were not copied back")
+
+    def test_refused_tool_calls_are_recorded(self):
+        def refused(cmd, cwd=None, env=None, **kwargs):
+            result = {"type": "result", "subtype": "success", "is_error": False, "num_turns": 3, "total_cost_usd": 0.1,
+                      "result": "I couldn't save it.", "permission_denials": [
+                          {"tool_name": "Write", "tool_input": {"file_path": "x/linkedin.txt", "content": "Hi"}}]}
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(result), "")
+
+        with mock.patch.object(runner.subprocess, "run", refused), mock.patch.object(runner.shutil, "which", return_value="claude"):
+            meta = runner.run_case(self.case("single-seed"), self.cases, ROOT, self.results, 1.5, None, 60)
+        self.assertEqual(meta["permission_denials"], [{"tool": "Write", "target": "x/linkedin.txt"}])
+
     def test_a_run_that_writes_to_the_legacy_folder_is_reported_as_such(self):
         fake = FakeSession(write_to="legacy")
         with mock.patch.object(runner.subprocess, "run", fake), mock.patch.object(runner.shutil, "which", return_value="claude"):

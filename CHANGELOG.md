@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Model list and Google's deprecations record re-read on 2026-12-22
+
+- `scripts/model_registry.json` follows the vendors' pages as read on 2026-12-22. GPT-5 and o3 are retired (shut down 2026-12-11); Google sends requests for Gemini 4 Argon, Gemini Omni Flash 1.1, Gemini 2.5 Pro and Gemini 2.5 Flash to newer models. Added: Claude Opus 5.6 and Sonnet 5.6, GPT-6.2 Sol and Astra, GPT-6.3 Astra, Gemini 4 Carbon, Gemini Omni Flash 1.2 and Nano Banana 3. Claude Opus 4.1 and Imagen 4 are dropped, over 120 days after they retired.
+- `latest-text-openai`, `latest-balanced-openai`, `latest-text-google`, `latest-multimodal-google` and `latest-video-gemini-api` move to current models. Models less than 14 days old, and Nano Banana 3, are listed but no alias points at them yet.
+- `scripts/model_hints.json`: every row of Google's deprecations page is re-read, 98 models (81 before). The photo-indexing model does not change.
+
 ## [1.33.0] - 2026-12-02
 
 Upgrading: a post missing a required disclaimer is now blocked; give the brand's rule a warning-level `"severity"` (for example `"warning"`) to keep the old warning. Brands and months left in the old plugin data folder are listed by `status_manager.py --action session-init`, and `/socialforge:status` offers to copy them into `~/socialforge-workspace/`; nothing is overwritten or deleted.

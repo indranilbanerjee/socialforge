@@ -108,7 +108,7 @@ else:
 VEO_DURATIONS = (4, 6, 8)
 
 # The service a Veo clip is rendered on. The registry's replacement for a retired Veo id depends on it (Vertex AI:
-# veo-3.1-generate-001; the Gemini API: gemini-omni-1.1-flash, which this script does not call), so it is named, not assumed.
+# veo-3.1-generate-001; the Gemini API: gemini-omni-1.2-flash, which this script does not call), so it is named, not assumed.
 VEO_BACKEND = "vertex"
 
 VEO_KEY_ONLY = ("Veo 3.1 is served by Vertex AI only: the Gemini API stopped serving the Veo 3.1 previews on 2026-10-22 and does not "

@@ -33,7 +33,7 @@ import tempfile
 import types
 import unittest
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -46,6 +46,9 @@ NOW = datetime(2026, 10, 27, 12, 0, tzinfo=timezone.utc)
 KEY = "g-test-0000-not-a-real-google-key"
 CRED = "GEMINI_API_KEY"
 JOB = "index-assets.vision.google"
+# The day the shipped record was read: the staleness tests count from it, so a re-read does not break them.
+RECORD_READ = datetime.fromisoformat(json.loads((SCRIPTS / "model_hints.json").read_text(encoding="utf-8-sig"))
+                                     ["deprecations"]["google"]["read_on"]).replace(tzinfo=timezone.utc)
 ROUTER_SHA256 = "3a7c33fae50ea2e1051802383189d2ec4cdb8c02c8ae876e73ca4ab99453f1a4"  # the canonical file, LF as git stores it
 
 
@@ -240,7 +243,7 @@ class TestChooseVisionModel(VisionCase):
         self.assertIn("no known release date", " ".join(got["warnings"]))
 
     def test_a_record_read_long_ago_is_named(self):
-        got = self.pick(Fetch(), now=datetime(2026, 12, 20, tzinfo=timezone.utc), cache=False)
+        got = self.pick(Fetch(), now=RECORD_READ + timedelta(days=40), cache=False)
         self.assertIn("deprecations record was read", " ".join(got["warnings"]))
 
     def test_no_flash_the_key_may_call_is_refused_and_nothing_is_swapped(self):
@@ -398,7 +401,7 @@ class TestOfflineAndVertexLifecycle(VisionCase):
         self.assertNotIn("not checked", " ".join(got["warnings"]))
 
     def test_vertex_never_reports_a_stale_gemini_api_record(self):
-        late = datetime(2027, 1, 20, tzinfo=timezone.utc)
+        late = RECORD_READ + timedelta(days=40)
         vertex = self.pick(Fetch(), backend="vertex-ai", now=late)
         self.assertNotIn("deprecations record was read", " ".join(vertex["warnings"]))
         api = self.pick(Fetch(), env=OFFLINE, now=late)
@@ -826,7 +829,7 @@ class TestDocsTruth(unittest.TestCase):
 
 class TestTheServiceIsNamed(VisionCase):
     """1.30.2. A retired model's replacement can depend on the service the request goes to (the registry's
-    replacement_by_backend): veo-3.1-generate-preview's is gemini-omni-1.1-flash on the Gemini API and
+    replacement_by_backend): veo-3.1-generate-preview's is gemini-omni-1.2-flash on the Gemini API and
     veo-3.1-generate-001 on Vertex AI. The run knows which it is on, so it says so to the router."""
 
     def test_the_router_is_told_the_service_each_run_goes_to(self):
@@ -850,7 +853,7 @@ class TestTheServiceIsNamed(VisionCase):
         with self.assertRaises(model_router.RouterError) as ctx:
             self.pick(Fetch(), brand_config={"model_pins": {JOB: "veo-3.1-generate-preview"}}, env=OFFLINE)
         reason = ctx.exception.reason
-        self.assertIn("gemini-omni-1.1-flash", reason)
+        self.assertIn("gemini-omni-1.2-flash", reason)
         self.assertNotIn("veo-3.1-generate-001", reason)
 
     def test_on_vertex_the_same_pin_is_not_checked_against_the_gemini_apis_data(self):

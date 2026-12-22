@@ -1,7 +1,7 @@
 """A retired model's replacement can depend on the service a request goes to.
 
 veo-3.1-generate-preview was shut down on the Gemini API on 2026-10-22. Its replacement there is
-gemini-omni-1.1-flash; on Vertex AI it is veo-3.1-generate-001, which the Gemini API does not serve. The registry carried
+gemini-omni-1.2-flash; on Vertex AI it is veo-3.1-generate-001, which the Gemini API does not serve. The registry carried
 one replacement_id, so resolve_model forwarded a Gemini API caller to a Vertex-only id and the request failed.
 
 The canonical registry now gives such an entry a replacement_by_backend map. resolve_model takes --backend (backend= in
@@ -26,7 +26,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import resolve_model  # noqa: E402
 
-MAP = {"gemini-api": "gemini-omni-1.1-flash", "vertex": "veo-3.1-generate-001"}
+MAP = {"gemini-api": "gemini-omni-1.2-flash", "vertex": "veo-3.1-generate-001"}
 
 
 def registry() -> dict:
@@ -34,7 +34,7 @@ def registry() -> dict:
         {"id": "veo-3.1-generate-preview", "vendor": "google", "status": "retired", "shutdown_date": "2026-10-22",
          "replacement_id": "veo-3.1-generate-001", "replacement_by_backend": dict(MAP)},
         {"id": "veo-3.1-generate-001", "vendor": "google", "status": "current"},
-        {"id": "gemini-omni-1.1-flash", "vendor": "google", "status": "current"},
+        {"id": "gemini-omni-1.2-flash", "vendor": "google", "status": "current"},
         {"id": "old-split", "vendor": "x", "status": "deprecated", "replacement_id": "veo-3.1-generate-001",
          "replacement_by_backend": dict(MAP)},
         {"id": "old-plain", "vendor": "x", "status": "retired", "replacement_id": "new-plain"},
@@ -67,14 +67,14 @@ class RegistryCase(unittest.TestCase):
 class TestResolveWithABackend(RegistryCase):
 
     def test_each_backend_gets_its_own_replacement(self):
-        self.assertEqual(self.rm.resolve("veo-3.1-generate-preview", backend="gemini-api"), "gemini-omni-1.1-flash")
+        self.assertEqual(self.rm.resolve("veo-3.1-generate-preview", backend="gemini-api"), "gemini-omni-1.2-flash")
         self.assertEqual(self.rm.resolve("veo-3.1-generate-preview", backend="vertex"), "veo-3.1-generate-001")
 
     def test_no_backend_is_refused_and_names_both(self):
         with self.assertRaises(self.rm.BackendRequired) as ctx:
             self.rm.resolve("veo-3.1-generate-preview")
         message = str(ctx.exception)
-        self.assertIn("gemini-omni-1.1-flash (gemini-api)", message)
+        self.assertIn("gemini-omni-1.2-flash (gemini-api)", message)
         self.assertIn("veo-3.1-generate-001 (vertex)", message)
         self.assertIn("--backend", message)
 
@@ -98,7 +98,7 @@ class TestResolveWithABackend(RegistryCase):
         self.assertEqual(self.rm.resolve("veo-3.1-generate-001", backend="gemini-api"), "veo-3.1-generate-001")
 
     def test_check_reports_the_replacement_for_the_backend(self):
-        self.assertEqual(self.rm.check("veo-3.1-generate-preview", "gemini-api"), ("retired", "gemini-omni-1.1-flash"))
+        self.assertEqual(self.rm.check("veo-3.1-generate-preview", "gemini-api"), ("retired", "gemini-omni-1.2-flash"))
         self.assertEqual(self.rm.check("veo-3.1-generate-preview", "vertex"), ("retired", "veo-3.1-generate-001"))
         # with no backend named, check keeps reporting the default (replacement_id) for readers of one id
         self.assertEqual(self.rm.check("veo-3.1-generate-preview"), ("retired", "veo-3.1-generate-001"))
@@ -113,12 +113,12 @@ class TestTheCommandLine(RegistryCase):
 
     def test_backend_picks_the_replacement(self):
         out = self.run_cli("--alias", "veo-3.1-generate-preview", "--backend", "gemini-api")
-        self.assertEqual((out.returncode, out.stdout.strip()), (0, "gemini-omni-1.1-flash"))
+        self.assertEqual((out.returncode, out.stdout.strip()), (0, "gemini-omni-1.2-flash"))
 
     def test_no_backend_exits_two_and_names_both_replacements(self):
         out = self.run_cli("--alias", "veo-3.1-generate-preview")
         self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
-        self.assertIn("gemini-omni-1.1-flash", out.stderr)
+        self.assertIn("gemini-omni-1.2-flash", out.stderr)
         self.assertIn("veo-3.1-generate-001", out.stderr)
         self.assertEqual(out.stdout, "")
 

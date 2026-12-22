@@ -24,6 +24,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
@@ -81,13 +82,16 @@ class TestNoHardcodedModelsInCode(unittest.TestCase):
 class ModelBookCase(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        os.environ["CLAUDE_PLUGIN_DATA_DIR"] = self._tmp.name
+        # Both names: CLAUDE_PLUGIN_DATA wins when set, and the test harness sets it.
+        self._env = mock.patch.dict(os.environ, {"CLAUDE_PLUGIN_DATA": self._tmp.name,
+                                                 "CLAUDE_PLUGIN_DATA_DIR": self._tmp.name})
+        self._env.start()
         import model_book
         self.mb = importlib.reload(model_book)
         self.assertIn(self._tmp.name, str(self.mb.MODEL_BOOK))
 
     def tearDown(self):
-        os.environ.pop("CLAUDE_PLUGIN_DATA_DIR", None)
+        self._env.stop()
         self._tmp.cleanup()
 
     def _age(self, kind, provider, days):
@@ -196,7 +200,7 @@ class TestKindsAreCapabilities(ModelBookCase):
 
 class TestCli(ModelBookCase):
     def _run(self, *args):
-        env = dict(os.environ, CLAUDE_PLUGIN_DATA_DIR=self._tmp.name)
+        env = dict(os.environ)
         return subprocess.run(
             [sys.executable, str(SCRIPTS / "model_book.py"), *args],
             capture_output=True, text=True, env=env)

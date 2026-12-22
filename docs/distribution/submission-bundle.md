@@ -27,7 +27,7 @@ From the repository root, on Claude Code 2.1.308:
 | At most 512 files; every non-image file under 256 KiB; every file under 5 MiB | Held / stops | Within all three (tested; the file count is deliberately not restated here) |
 | Only text, complete PNG/JPEG/GIF/WebP images and fonts | Held | Text plus two PNGs (`assets/icon.png`, one README screenshot). 1.29.9 removed two stray base64 helper scripts (`.tmp/*.b64`, shipped since 1.5.0) that a reviewer would have held and that named a path on the author's machine |
 | `name` lowercase letters, digits, hyphens; `displayName` and `author.name` in one writing system; `description`, `author`, `version` set | Blocks / Warning | `socialforge`, `SocialForge`, Indranil Banerjee; all set (tested) |
-| README of at least 40 words outside code blocks; a LICENSE | Blocks | README of several thousand words; MIT, in `license` and in `LICENSE` |
+| README of at least 40 words outside code blocks; a LICENSE | Blocks | README of several thousand words; AGPL-3.0, in `license` and in `LICENSE` |
 | Pinned package launchers; no package-manager config; no lockfile install | Blocks / held | No launcher anywhere, no `.npmrc`/`bunfig.toml`/`uv.toml`, `package.json` has no dependencies and no lockfile (tested) |
 | No real credential in any file | Blocks | None (tested with a pattern scan) |
 | `.mcp.json` valid; remote servers https | Blocks | No `.mcp.json` ships; the opt-in connector catalog is `.mcp.json.connectors-reference` |
@@ -71,7 +71,7 @@ From the repository root, on Claude Code 2.1.308:
   stored prices, ever), C2PA-aligned AI disclosure, and a delivery audit that
   re-checks every claim against the disk before the month ships.
 - **Homepage / repo:** https://github.com/indranilbanerjee/socialforge
-- **License:** MIT
+- **License:** AGPL-3.0 (SPDX: AGPL-3.0-only)
 - **Policy note for reviewers:** nothing fails silently (structured failure
   records, exit codes proven by tests); no stored prices or hardcoded model ids
   — capability and price resolved live with TTLs; platform-native AI labels

@@ -7,9 +7,9 @@ Run `/socialforge:new-month` → `/socialforge:generate-all` → `/socialforge:r
 Open-source agency-grade social media production engine — **21 skills · 18 commands · 5 agents · 31 scripts · an opt-in catalog of 12 HTTP connectors (zero auto-connected) · 0 global hooks**. AI image (Vertex AI) and AI video (WaveSpeed), with models resolved live rather than hardcoded, and human-in-the-loop review galleries. Built for agencies and in-house teams running monthly content calendars. Installs on **Claude Code** (CLI + IDE), **Anthropic Cowork**, **OpenAI Codex**, **Cursor 2.5+**, **GitHub Copilot CLI**, **Google Antigravity 2.0**, **Hermes Agent**, **OpenClaw**, and **Grok** + 35+ Agent Skills platforms. Created by [Indranil Banerjee](https://indranil.in) · [LinkedIn](https://www.linkedin.com/in/askneelnow/) · [X](https://x.com/askneelnow).
 
 [![Version](https://img.shields.io/badge/version-1.33.0-blue.svg)](CHANGELOG.md)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/indranilbanerjee/socialforge?style=flat&logo=github&color=yellow)](https://github.com/indranilbanerjee/socialforge/stargazers)
-[![Tests](https://img.shields.io/badge/tests-921%2F921%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-924%2F924%20passing-brightgreen.svg)](tests/)
 [![Platforms](https://img.shields.io/badge/platforms-9%20native%20%2B%2035%20Agent%20Skills-success.svg)](#supported-surfaces-v1330)
 [![EU AI Act](https://img.shields.io/badge/EU%20AI%20Act-Article%2050%20ready-darkred.svg)](references/c2pa-production-cert.md)
 
@@ -61,7 +61,7 @@ Install, run the one-time setup, then ask in plain words. Each of these kinds of
 
 ### What it costs
 
-- **The plugin is free** (MIT-licensed).
+- **The plugin is free** (AGPL-3.0).
 - **Model usage (tokens).** On a subscription (Claude Pro, Max, Team or Enterprise in Claude Code or Cowork; a ChatGPT plan in Codex; a Cursor or Copilot plan; the same goes for other hosts' plans) the tokens count against your plan's usage limits instead of being billed per token; check your plan for any optional extra-usage billing. Only pay-as-you-go API-key users pay per token. Context (the skill listing, a skill's instructions, the images it reads) uses context window and usage allowance for everyone, and money only for API users.
 - **Image and video generation is billed by the provider you connect with your own key** (Vertex AI, WaveSpeed, HiggsField), whatever Claude, ChatGPT or Cursor plan you are on. That is what the price quote before "go" is for: it shows each paid item's live price, its source and its age before anything is generated.
 
@@ -365,7 +365,7 @@ claude plugin install socialforge@neels-plugins
 
 ## Sponsor this project
 
-This plugin is MIT-licensed, free to use commercially, and collects no telemetry. What
+This plugin is free under the AGPL-3.0, commercial use included, and collects no telemetry. What
 sponsorship pays for is the unglamorous half of keeping it accurate: platform-API updates
 when a vendor ships a breaking version, model-registry refreshes when a model is retired,
 compliance passes when regulatory guidance moves, and issue triage.
@@ -379,8 +379,8 @@ Sponsors from $25/mo are listed in [SPONSORS.md](SPONSORS.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Free to use commercially.
+AGPL-3.0 — see [LICENSE](LICENSE). You can use it commercially. If you share a changed version, or let other people use one over a network, you must offer them its source under the same license. Versions up to 1.33.0 were released under MIT and stay available under it.
 
 ---
 
-<sub>Made with care by [Indranil Banerjee](https://indranil.in) · MIT-licensed · [⭐ Star the repo](https://github.com/indranilbanerjee/socialforge) if it helps you</sub>
+<sub>Made with care by [Indranil Banerjee](https://indranil.in) · AGPL-3.0 · [⭐ Star the repo](https://github.com/indranilbanerjee/socialforge) if it helps you</sub>

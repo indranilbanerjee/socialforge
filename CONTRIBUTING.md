@@ -85,4 +85,4 @@ See [TESTING-GUIDE.md](TESTING-GUIDE.md) for the complete test plan.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions will be licensed under the [AGPL-3.0](LICENSE).

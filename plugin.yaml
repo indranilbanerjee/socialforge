@@ -18,7 +18,7 @@ description: >-
   commands, asset-first compositing + AI image + AI video + C2PA signing
   (EU AI Act Article 50 ready). Now native on Hermes.
 author: Indranil Banerjee
-license: MIT
+license: AGPL-3.0-only
 homepage: https://github.com/indranilbanerjee/socialforge
 
 provides_tools: []

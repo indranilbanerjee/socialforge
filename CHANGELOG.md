@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [1.34.0] - 2026-12-22
+
+Upgrading: nothing migrates. The license changes from MIT to AGPL-3.0; versions up to 1.33.0 stay available under MIT.
 
 ### The license is now AGPL-3.0
 

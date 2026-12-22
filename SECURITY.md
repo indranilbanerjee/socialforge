@@ -6,9 +6,9 @@ The latest minor release of SocialForge receives security fixes. Older minor ver
 
 | Version | Supported |
 |---------|-----------|
-| 1.33.x  | ✅ |
-| 1.32.x  | ⚠️ Security fixes only when trivially backportable |
-| < 1.32  | ❌ Please upgrade |
+| 1.34.x  | ✅ |
+| 1.33.x  | ⚠️ Security fixes only when trivially backportable |
+| < 1.33  | ❌ Please upgrade |
 
 ## Reporting a Vulnerability
 
